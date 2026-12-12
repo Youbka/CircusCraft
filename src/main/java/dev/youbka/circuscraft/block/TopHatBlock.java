@@ -67,7 +67,7 @@ public final class TopHatBlock extends Block {
         }
 
         NEXT_USE_BY_POSITION.put(pos.immutable(), now + TRICK_COOLDOWN_TICKS);
-        level.playSound(null, pos, SoundEvents.RABBIT_AMBIENT.value(), SoundSource.BLOCKS, 0.8F, 1.1F);
+        level.playSound(null, pos, SoundEvents.RABBIT_AMBIENT, SoundSource.BLOCKS, 0.8F, 1.1F);
         if (NEXT_USE_BY_POSITION.size() > 256) {
             Iterator<Map.Entry<BlockPos, Long>> iterator = NEXT_USE_BY_POSITION.entrySet().iterator();
             while (iterator.hasNext()) {
