@@ -1,6 +1,5 @@
 package dev.youbka.circuscraft;
 
-import dev.youbka.circuscraft.block.ModBlocks;
 import dev.youbka.circuscraft.item.ModItems;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
@@ -20,7 +19,6 @@ public final class ModItemGroups {
                     .displayItems((context, entries) -> {
                         entries.accept(ModItems.CLOWN_NOSE);
                         entries.accept(ModItems.TOP_HAT);
-                        entries.accept(ModBlocks.TOP_HAT_BLOCK);
                         entries.accept(ModItems.UNICYCLE);
                         entries.accept(ModItems.JUGGLING_BALLS);
                     })
