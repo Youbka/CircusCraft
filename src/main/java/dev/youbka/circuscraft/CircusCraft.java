@@ -1,6 +1,7 @@
 package dev.youbka.circuscraft;
 
 import dev.youbka.circuscraft.block.ModBlocks;
+import dev.youbka.circuscraft.ModItemGroups;
 import dev.youbka.circuscraft.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -26,6 +27,7 @@ public final class CircusCraft implements ModInitializer {
         ModSounds.initialize();
         ModItems.initialize();
         ModBlocks.initialize();
+        ModItemGroups.initialize();
 
         // Handle Shift + right-click while the nose is equipped, even with empty hands.
         UseItemCallback.EVENT.register((player, world, hand) -> {
