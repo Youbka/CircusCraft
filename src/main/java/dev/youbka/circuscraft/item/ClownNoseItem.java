@@ -4,6 +4,8 @@ import dev.youbka.circuscraft.CircusCraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,11 +24,13 @@ public final class ClownNoseItem extends Item {
                     Identifier.fromNamespaceAndPath(CircusCraft.MOD_ID, "clown_nose"));
 
     public ClownNoseItem(Properties properties) {
-        // The equipment asset draws only two opaque pixels on the front of the head.
+        // The equipment asset draws the four-pixel nose on the front of the head.
+        // The same short note-block sound is played automatically when the nose is equipped.
         super(properties.component(
                 DataComponents.EQUIPPABLE,
                 Equippable.builder(EquipmentSlot.HEAD)
                         .setAsset(NOSE_EQUIPMENT)
+                        .setEquipSound(SoundEvents.NOTE_BLOCK_BIT)
                         .build()
         ));
     }
@@ -42,9 +46,9 @@ public final class ClownNoseItem extends Item {
         }
         if (!level.isClientSide()) {
             level.playSound(null, player.blockPosition(),
-                    net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(),
-                    net.minecraft.sounds.SoundSource.PLAYERS,
-                    0.9F, 0.65F + level.getRandom().nextFloat() * 0.25F);
+                    SoundEvents.NOTE_BLOCK_BIT.value(),
+                    SoundSource.PLAYERS,
+                    0.9F, 1.55F);
             player.getCooldowns().addCooldown(stack, SOUND_COOLDOWN_TICKS);
         }
         return InteractionResult.SUCCESS;
