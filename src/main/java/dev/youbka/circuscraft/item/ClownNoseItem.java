@@ -48,7 +48,7 @@ public final class ClownNoseItem extends Item {
             level.playSound(null, player.blockPosition(),
                     SoundEvents.NOTE_BLOCK_BIT.value(),
                     SoundSource.PLAYERS,
-                    0.9F, 1.55F);
+                    0.9F, 1.0F);
             player.getCooldowns().addCooldown(stack, SOUND_COOLDOWN_TICKS);
         }
         return InteractionResult.SUCCESS;
