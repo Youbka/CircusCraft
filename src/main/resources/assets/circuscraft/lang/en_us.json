@@ -1,8 +1,7 @@
 {
-  "itemGroup.circuscraft": "Circus Craft",
+  "itemGroup.circuscraft": "CircusCraft",
   "item.circuscraft.clown_nose": "Clown Nose",
   "item.circuscraft.top_hat": "Magician's Top Hat",
-  "block.circuscraft.top_hat_block": "Magician's Top Hat (Block)",
   "item.circuscraft.unicycle": "Unicycle",
   "item.circuscraft.juggling_balls": "Juggling Balls"
 }
