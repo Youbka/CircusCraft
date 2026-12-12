@@ -1,0 +1,18 @@
+{
+  "clown_nose.equip": {
+    "sounds": [
+      {
+        "name": "circuscraft:clown_nose_equip",
+        "volume": 0.9
+      }
+    ]
+  },
+  "clown_nose.remove": {
+    "sounds": [
+      {
+        "name": "circuscraft:clown_nose_remove",
+        "volume": 0.85
+      }
+    ]
+  }
+}

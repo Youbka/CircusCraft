@@ -1,11 +1,10 @@
 package dev.youbka.circuscraft.item;
 
 import dev.youbka.circuscraft.CircusCraft;
+import dev.youbka.circuscraft.ModSounds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,12 +24,11 @@ public final class ClownNoseItem extends Item {
 
     public ClownNoseItem(Properties properties) {
         // The equipment asset draws the four-pixel nose on the front of the head.
-        // The same short note-block sound is played automatically when the nose is equipped.
+        // Equip and remove sounds are played by the equipment-change listener.
         super(properties.component(
                 DataComponents.EQUIPPABLE,
                 Equippable.builder(EquipmentSlot.HEAD)
                         .setAsset(NOSE_EQUIPMENT)
-                        .setEquipSound(SoundEvents.NOTE_BLOCK_BIT)
                         .build()
         ));
     }
@@ -46,8 +44,8 @@ public final class ClownNoseItem extends Item {
         }
         if (!level.isClientSide()) {
             level.playSound(null, player.blockPosition(),
-                    SoundEvents.NOTE_BLOCK_BIT.value(),
-                    SoundSource.PLAYERS,
+                    ModSounds.CLOWN_NOSE_EQUIP,
+                    net.minecraft.sounds.SoundSource.PLAYERS,
                     0.9F, 1.0F);
             player.getCooldowns().addCooldown(stack, SOUND_COOLDOWN_TICKS);
         }
