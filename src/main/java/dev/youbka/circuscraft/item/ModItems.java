@@ -14,8 +14,7 @@ import java.util.function.Function;
 
 public final class ModItems {
     public static final Item CLOWN_NOSE = register("clown_nose", ClownNoseItem::new, new Item.Properties());
-    public static final Item TOP_HAT = register("top_hat", properties ->
-            new Item(properties.equippable(net.minecraft.world.entity.EquipmentSlot.HEAD)), new Item.Properties());
+    public static final Item TOP_HAT = register("top_hat", TopHatItem::new, new Item.Properties());
     public static final Item UNICYCLE = register("unicycle", Item::new, new Item.Properties());
     public static final Item JUGGLING_BALLS = register("juggling_balls", Item::new,
             new Item.Properties().stacksTo(16));
