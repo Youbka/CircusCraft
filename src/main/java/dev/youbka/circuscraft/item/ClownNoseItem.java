@@ -22,6 +22,7 @@ public final class ClownNoseItem extends Item {
                     Identifier.fromNamespaceAndPath(CircusCraft.MOD_ID, "clown_nose"));
 
     public ClownNoseItem(Properties properties) {
+        // The equipment asset draws only two opaque pixels on the front of the head.
         super(properties.component(
                 DataComponents.EQUIPPABLE,
                 Equippable.builder(EquipmentSlot.HEAD)
