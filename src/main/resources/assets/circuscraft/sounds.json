@@ -11,7 +11,8 @@
     "sounds": [
       {
         "name": "circuscraft:clown_nose_remove",
-        "volume": 0.85
+        "volume": 0.85,
+        "pitch": 0.72
       }
     ]
   }
