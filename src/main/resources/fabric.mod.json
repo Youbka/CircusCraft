@@ -10,6 +10,9 @@
   "entrypoints": {
     "main": ["dev.youbka.circuscraft.CircusCraft"]
   },
+  "mixins": [
+    "circuscraft.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "~1.21.11",
