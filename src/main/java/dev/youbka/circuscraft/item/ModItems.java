@@ -1,13 +1,11 @@
 package dev.youbka.circuscraft.item;
 
 import dev.youbka.circuscraft.CircusCraft;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 import java.util.function.Function;
@@ -34,11 +32,6 @@ public final class ModItems {
     }
 
     public static void initialize() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
-            entries.accept(CLOWN_NOSE);
-            entries.accept(TOP_HAT);
-            entries.accept(UNICYCLE);
-            entries.accept(JUGGLING_BALLS);
-        });
+        // Items are registered by their static fields. The custom creative tab lists them.
     }
 }
