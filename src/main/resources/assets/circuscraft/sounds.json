@@ -15,5 +15,13 @@
         "pitch": 0.72
       }
     ]
+  },
+  "villager.giggle": {
+    "sounds": [
+      {
+        "name": "circuscraft:villager_giggle",
+        "volume": 0.9
+      }
+    ]
   }
 }

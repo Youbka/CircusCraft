@@ -1,8 +1,8 @@
 package dev.youbka.circuscraft.mixin;
 
+import dev.youbka.circuscraft.ModSounds;
 import dev.youbka.circuscraft.item.ModItems;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ public abstract class VillagerMixin {
     private static final double CLOWN_NOSE_RANGE_SQUARED = 64.0D;
 
     @Inject(method = "getAmbientSound", at = @At("HEAD"), cancellable = true)
-    private void circuscraft$replaceMumbleWithLaugh(CallbackInfoReturnable<SoundEvent> cir) {
+    private void circuscraft$replaceMumbleWithGiggle(CallbackInfoReturnable<SoundEvent> cir) {
         Villager villager = (Villager) (Object) this;
 
         boolean clownNoseNearby = villager.level().players().stream().anyMatch(player ->
@@ -23,7 +23,7 @@ public abstract class VillagerMixin {
                         && player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CLOWN_NOSE));
 
         if (clownNoseNearby) {
-            cir.setReturnValue(SoundEvents.VILLAGER_CELEBRATE);
+            cir.setReturnValue(ModSounds.VILLAGER_GIGGLE);
         }
     }
 }
