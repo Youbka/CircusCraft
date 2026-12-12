@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "circuscraft",
+  "version": "${version}",
+  "name": "Circus Craft",
+  "description": "A vanilla-style circus-themed mod with juggling, magic tricks and a rideable unicycle.",
+  "authors": ["Youbka"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.youbka.circuscraft.CircusCraft"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
