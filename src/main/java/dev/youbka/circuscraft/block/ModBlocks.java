@@ -21,7 +21,7 @@ public final class ModBlocks {
     private static Block registerTopHatBlock() {
         Identifier id = Identifier.fromNamespaceAndPath(CircusCraft.MOD_ID, "top_hat_block");
         ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
-        Block block = new Block(BlockBehaviour.Properties.of().strength(0.5F).noOcclusion().setId(blockKey));
+        Block block = new TopHatBlock(BlockBehaviour.Properties.of().strength(0.5F).noOcclusion().setId(blockKey));
         Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
