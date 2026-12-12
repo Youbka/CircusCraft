@@ -1,12 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "WWW",
-    "W W",
-    "WWW"
-  ],
+  "pattern": ["WWW", "WWW", " H "],
   "key": {
-    "W": "minecraft:black_wool"
+    "W": "minecraft:black_wool",
+    "H": "minecraft:rabbit_hide"
   },
   "result": {
     "id": "circuscraft:top_hat_block",
