@@ -5,6 +5,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -68,6 +70,18 @@ public final class UnicycleEntity extends Entity {
         }
 
         return InteractionResult.PASS;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isRemoved() || this.isInvulnerableTo(level, damageSource)) {
+            return false;
+        }
+
+        // Breaking the unicycle drops exactly one reusable unicycle item.
+        this.spawnAtLocation(new ItemStack(ModItems.UNICYCLE));
+        this.discard();
+        return true;
     }
 
     @Override
