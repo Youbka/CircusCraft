@@ -1,24 +1,25 @@
 package dev.youbka.circuscraft.item;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public final class TopHatItem extends ArmorItem {
+/**
+ * Magician's hat. The rabbit trick is ported; wearable rendering is being
+ * migrated separately because 1.21.1 predates the equipment asset system.
+ */
+public final class TopHatItem extends Item {
     private static final int TRICK_COOLDOWN_TICKS = 20 * 30;
 
-    public TopHatItem(Holder<ArmorMaterial> material, Item.Properties properties) {
-        super(material, ArmorItem.Type.HELMET, properties);
+    public TopHatItem(Properties properties) {
+        super(properties);
     }
 
     @Override
