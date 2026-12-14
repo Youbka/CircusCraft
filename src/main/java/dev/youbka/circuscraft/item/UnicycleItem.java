@@ -2,11 +2,12 @@ package dev.youbka.circuscraft.item;
 
 import dev.youbka.circuscraft.entity.ModEntities;
 import dev.youbka.circuscraft.entity.UnicycleEntity;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public final class UnicycleItem extends Item {
@@ -15,30 +16,39 @@ public final class UnicycleItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
+    public InteractionResult useOn(UseOnContext context) {
+        if (context.getClickedFace() != Direction.UP) {
+            return InteractionResult.PASS;
+        }
+
+        Level level = context.getLevel();
+        ItemStack stack = context.getItemInHand();
+        Player player = context.getPlayer();
+
         if (level.isClientSide) {
-            return InteractionResultHolder.sidedSuccess(stack, true);
+            return InteractionResult.SUCCESS;
         }
 
         UnicycleEntity unicycle = ModEntities.UNICYCLE.create(level);
         if (unicycle == null) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
-        double radians = Math.toRadians(player.getYRot());
-        double x = player.getX() - Math.sin(radians) * 0.9D;
-        double z = player.getZ() + Math.cos(radians) * 0.9D;
-        unicycle.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
+        var clickedPos = context.getClickedPos();
+        double x = clickedPos.getX() + 0.5D;
+        double y = clickedPos.getY() + 1.0D;
+        double z = clickedPos.getZ() + 0.5D;
+        float yaw = player != null ? player.getYRot() : 0.0F;
+        unicycle.moveTo(x, y, z, yaw, 0.0F);
 
         if (!level.noCollision(unicycle) || !level.addFreshEntity(unicycle)) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         // Placement only: mounting is handled by right-clicking the placed entity.
-        if (!player.getAbilities().instabuild) {
+        if (player == null || !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
-        return InteractionResultHolder.sidedSuccess(stack, false);
+        return InteractionResult.SUCCESS;
     }
 }
