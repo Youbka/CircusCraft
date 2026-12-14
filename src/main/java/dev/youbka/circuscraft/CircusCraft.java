@@ -32,10 +32,19 @@ public final class CircusCraft implements ModInitializer {
             for (ServerPlayer player : world.players()) {
                 boolean equipped = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CLOWN_NOSE);
                 Boolean previous = NOSE_EQUIPPED.put(player.getUUID(), equipped);
-                if (previous != null && previous != equipped) {
-                    world.playSound(null, player.blockPosition(),
-                            equipped ? ModSounds.CLOWN_NOSE_EQUIP : ModSounds.CLOWN_NOSE_REMOVE,
-                            SoundSource.PLAYERS, equipped ? 0.9F : 0.85F, 1.0F);
+
+                // Treat a missing entry as "not equipped". This also handles joining
+                // a world while already wearing the nose, instead of silently skipping it.
+                boolean wasEquipped = previous != null && previous;
+                if (wasEquipped != equipped) {
+                    var sound = equipped ? ModSounds.CLOWN_NOSE_EQUIP : ModSounds.CLOWN_NOSE_REMOVE;
+                    float volume = equipped ? 0.9F : 0.85F;
+
+                    // Send the sound to nearby players and explicitly to the wearer.
+                    // The latter avoids the wearer being excluded by a sound broadcast.
+                    world.playSound(player, player.blockPosition(), sound,
+                            SoundSource.PLAYERS, volume, 1.0F);
+                    player.playNotifySound(sound, SoundSource.PLAYERS, volume, 1.0F);
                 }
             }
         });
