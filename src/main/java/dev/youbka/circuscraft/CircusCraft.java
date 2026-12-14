@@ -1,5 +1,6 @@
 package dev.youbka.circuscraft;
 
+import dev.youbka.circuscraft.entity.ModEntities;
 import dev.youbka.circuscraft.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -20,6 +21,7 @@ public final class CircusCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModEntities.initialize();
         ModSounds.initialize();
         ModItems.initialize();
         ModItemGroups.initialize();

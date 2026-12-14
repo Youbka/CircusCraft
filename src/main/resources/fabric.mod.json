@@ -8,7 +8,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.youbka.circuscraft.CircusCraft"]
+    "main": ["dev.youbka.circuscraft.CircusCraft"],
+    "client": ["dev.youbka.circuscraft.client.CircusCraftClient"]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",

@@ -40,7 +40,8 @@ public final class ModItems {
             new ClownNoseItem(CIRCUS_COSMETIC_MATERIAL, new Item.Properties().stacksTo(1)));
     public static final Item TOP_HAT = register("top_hat",
             new TopHatItem(new Item.Properties().stacksTo(1)));
-    public static final Item UNICYCLE = register("unicycle", new Item(new Item.Properties()));
+    public static final Item UNICYCLE = register("unicycle",
+            new UnicycleItem(new Item.Properties().stacksTo(1)));
     public static final Item JUGGLING_BALLS = register("juggling_balls",
             new Item(new Item.Properties().stacksTo(16)));
 
