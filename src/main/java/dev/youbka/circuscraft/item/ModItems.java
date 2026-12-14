@@ -1,34 +1,54 @@
 package dev.youbka.circuscraft.item;
 
 import dev.youbka.circuscraft.CircusCraft;
+import dev.youbka.circuscraft.ModSounds;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 
-import java.util.function.Function;
+import java.util.List;
+import java.util.Map;
 
 public final class ModItems {
-    public static final Item CLOWN_NOSE = register("clown_nose", ClownNoseItem::new, new Item.Properties());
-    public static final Item TOP_HAT = register("top_hat", TopHatItem::new, new Item.Properties());
-    public static final Item UNICYCLE = register("unicycle", Item::new, new Item.Properties());
-    public static final Item JUGGLING_BALLS = register("juggling_balls", Item::new,
-            new Item.Properties().stacksTo(16));
+    private static final Holder<ArmorMaterial> CIRCUS_COSMETIC_MATERIAL = Holder.direct(
+            new ArmorMaterial(
+                    Map.of(
+                            ArmorItem.Type.HELMET, 0,
+                            ArmorItem.Type.CHESTPLATE, 0,
+                            ArmorItem.Type.LEGGINGS, 0,
+                            ArmorItem.Type.BOOTS, 0
+                    ),
+                    0,
+                    Holder.direct(ModSounds.CLOWN_NOSE_EQUIP),
+                    () -> Ingredient.of(Items.LEATHER),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(CircusCraft.MOD_ID, "clown_nose")
+                    )),
+                    0.0F,
+                    0.0F
+            )
+    );
+
+    public static final Item CLOWN_NOSE = register("clown_nose",
+            new ClownNoseItem(CIRCUS_COSMETIC_MATERIAL, new Item.Properties().stacksTo(1)));
+    public static final Item TOP_HAT = register("top_hat",
+            new TopHatItem(CIRCUS_COSMETIC_MATERIAL, new Item.Properties().stacksTo(1)));
+    public static final Item UNICYCLE = register("unicycle", new Item(new Item.Properties()));
+    public static final Item JUGGLING_BALLS = register("juggling_balls",
+            new Item(new Item.Properties().stacksTo(16)));
 
     private ModItems() {}
 
-    private static ResourceKey<Item> key(String name) {
-        return ResourceKey.create(Registries.ITEM,
-                Identifier.fromNamespaceAndPath(CircusCraft.MOD_ID, name));
-    }
-
-    private static Item register(String name, Function<Item.Properties, Item> factory,
-                                 Item.Properties properties) {
-        ResourceKey<Item> itemKey = key(name);
-        Item item = factory.apply(properties.setId(itemKey));
-        return Registry.register(BuiltInRegistries.ITEM, itemKey, item);
+    private static Item register(String name, Item item) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CircusCraft.MOD_ID, name);
+        return Registry.register(BuiltInRegistries.ITEM, id, item);
     }
 
     public static void initialize() {
