@@ -8,7 +8,10 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 public final class UnicycleModel extends EntityModel<UnicycleEntity> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
@@ -17,15 +20,14 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
     private final ModelPart root;
 
     public UnicycleModel(ModelPart root) {
-        super();
         this.root = root;
     }
 
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        ModelPart root = mesh.getRoot();
+        PartDefinition root = mesh.getRoot();
 
-        ModelPart wheel = root.addOrReplaceChild("wheel", CubeListBuilder.create(),
+        PartDefinition wheel = root.addOrReplaceChild("wheel", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 16.0F, 0.0F));
         for (int i = 0; i < 12; i++) {
             float angle = (float) (Math.PI * 2.0 * i / 12.0);
@@ -34,7 +36,7 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
                     PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, angle, 0.0F, 0.0F));
         }
 
-        ModelPart spokes = root.addOrReplaceChild("spokes", CubeListBuilder.create(),
+        PartDefinition spokes = root.addOrReplaceChild("spokes", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 16.0F, 0.0F));
         for (int i = 0; i < 4; i++) {
             float angle = (float) (Math.PI * i / 4.0);
@@ -46,7 +48,6 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
         root.addOrReplaceChild("hub",
                 CubeListBuilder.create().texOffs(16, 16).addBox(-2.0F, 14.0F, -2.0F, 4.0F, 4.0F, 4.0F),
                 PartPose.ZERO);
-
         root.addOrReplaceChild("fork_left",
                 CubeListBuilder.create().texOffs(32, 0).addBox(-3.0F, 7.0F, -0.7F, 1.2F, 10.0F, 1.4F),
                 PartPose.ZERO);
@@ -66,6 +67,12 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
     @Override
     public void setupAnim(UnicycleEntity entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer,
+                               int packedLight, int packedOverlay, int color) {
+        root.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public ModelPart root() {
