@@ -35,7 +35,7 @@ public final class UnicycleItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        player.startRiding(unicycle);
+        // Placement only: mounting is handled by right-clicking the placed entity.
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
