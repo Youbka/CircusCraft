@@ -25,8 +25,10 @@ public final class UnicycleRenderer extends EntityRenderer<UnicycleEntity> {
     public void render(UnicycleEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.translate(0.0D, 1.5D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(entity.getLean(partialTick)));
+        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getHitWobble(partialTick)));
+        poseStack.translate(0.0D, 1.5D, 0.0D);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         VertexConsumer vertices = buffer.getBuffer(model.renderType(TEXTURE));
         model.setWheelAngle(entity.getWheelAngle(partialTick));

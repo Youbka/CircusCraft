@@ -26,6 +26,8 @@ public final class UnicycleEntity extends Entity {
     private double soundDistance;
     private boolean hadRider;
     private float accumulatedDamage;
+    private float lean, previousLean;
+    private int wobbleTicks, wobbleDirection = 1;
     private float wheelAngle, previousWheelAngle;
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
@@ -42,6 +44,9 @@ public final class UnicycleEntity extends Entity {
         // Keep movement server-authoritative; remote clients receive entity updates.
         if (this.level().isClientSide) {
             this.previousWheelAngle = this.wheelAngle;
+            previousLean = lean;
+            float oldYaw = getYRot();
+            if (wobbleTicks > 0) wobbleTicks--;
             double oldX = this.getX(), oldZ = this.getZ();
             if (this.lerpSteps > 0) {
                 double fraction = 1.0D / this.lerpSteps;
@@ -53,6 +58,9 @@ public final class UnicycleEntity extends Entity {
                 this.lerpSteps--;
             }
             double distance = Math.hypot(this.getX() - oldX, this.getZ() - oldZ);
+            float targetLean = isVehicle() && distance > 0.015D
+                    ? Mth.clamp(-Mth.wrapDegrees(getYRot() - oldYaw) * 1.8F, -10F, 10F) : 0F;
+            lean = Mth.lerp(0.3F, lean, targetLean);
             this.wheelAngle += (float) (distance / 0.5D);
             if (this.wheelAngle >= Mth.TWO_PI) {
                 this.wheelAngle -= Mth.TWO_PI;
@@ -127,6 +135,25 @@ public final class UnicycleEntity extends Entity {
                 this.push(other);
             }
         }
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == 60) {
+            wobbleTicks = 10;
+            wobbleDirection = -wobbleDirection;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
+
+    public float getLean(float partialTick) {
+        return Mth.lerp(partialTick, previousLean, lean);
+    }
+
+    public float getHitWobble(float partialTick) {
+        float remaining = Math.max(0F, wobbleTicks - partialTick);
+        return Mth.sin(remaining * 0.85F) * remaining * 0.8F * wobbleDirection;
     }
 
     public float getWheelAngle(float partialTick) {
@@ -224,6 +251,7 @@ public final class UnicycleEntity extends Entity {
             playSound(net.minecraft.sounds.SoundEvents.CHAIN_BREAK, 0.65F, 0.9F);
             this.discard();
         } else {
+            level().broadcastEntityEvent(this, (byte)60);
             playSound(net.minecraft.sounds.SoundEvents.METAL_HIT, 0.4F, 1.2F);
         }
         return true;
