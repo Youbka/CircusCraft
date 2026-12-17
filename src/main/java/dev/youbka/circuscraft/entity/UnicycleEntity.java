@@ -62,6 +62,7 @@ public final class UnicycleEntity extends Entity {
         }
 
         if (accumulatedDamage > 0.0F) accumulatedDamage = Math.max(0.0F, accumulatedDamage - 1.0F);
+        boolean submerged = this.isInWater();
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
             hadRider = true;
@@ -92,10 +93,17 @@ public final class UnicycleEntity extends Entity {
         if (!this.isNoGravity()) {
             velocity = velocity.add(0.0D, -0.08D, 0.0D);
         }
+        if (submerged) {
+            // Dense metal vehicle: water slows motion but provides no buoyancy.
+            velocity = velocity.multiply(0.35D, 0.65D, 0.35D);
+            if (!this.isNoGravity()) {
+                velocity = new Vec3(velocity.x, Math.min(velocity.y, -0.035D), velocity.z);
+            }
+        }
         double soundX = getX(), soundZ = getZ();
         this.move(MoverType.SELF, velocity);
         double traveled = Math.hypot(getX() - soundX, getZ() - soundZ);
-        if (onGround() && traveled > 0.015D) {
+        if (!submerged && onGround() && traveled > 0.015D) {
             soundDistance += traveled;
             if (soundDistance >= 1.65D) {
                 soundDistance %= 1.65D;
@@ -235,6 +243,11 @@ public final class UnicycleEntity extends Entity {
     public boolean canCollideWith(Entity other) {
         return !this.isPassengerOfSameVehicle(other)
                 && (other.canBeCollidedWith() || other.isPushable());
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
     }
 
     @Override
