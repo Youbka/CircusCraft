@@ -23,6 +23,7 @@ public final class UnicycleEntity extends Entity {
     private static final double MIN_FORWARD_SPEED = 0.12D;
     private static final double ACCELERATION = 0.018D;
     private double driveSpeed;
+    private float accumulatedDamage;
     private float wheelAngle, previousWheelAngle;
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
@@ -58,6 +59,7 @@ public final class UnicycleEntity extends Entity {
             return;
         }
 
+        if (accumulatedDamage > 0.0F) accumulatedDamage = Math.max(0.0F, accumulatedDamage - 1.0F);
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
             // Automatic forward drive with optional pedaling boost.
@@ -174,9 +176,15 @@ public final class UnicycleEntity extends Entity {
             return false;
         }
 
-        // Breaking the unicycle drops exactly one reusable unicycle item.
-        this.spawnAtLocation(new ItemStack(ModItems.UNICYCLE));
-        this.discard();
+        boolean creative = damageSource.getEntity() instanceof Player player && player.getAbilities().instabuild;
+        accumulatedDamage += amount * 10.0F;
+        // Match vanilla boat damage threshold and recovery.
+        if (creative || accumulatedDamage > 40.0F) {
+            if (!creative && this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+                this.spawnAtLocation(new ItemStack(ModItems.UNICYCLE));
+            }
+            this.discard();
+        }
         return true;
     }
 
