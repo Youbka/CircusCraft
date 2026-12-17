@@ -14,7 +14,7 @@ public final class ModEntities {
             EntityType.Builder.of(UnicycleEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.25F)
                     .clientTrackingRange(10)
-                    .updateInterval(3)
+                    .updateInterval(1)
                     .build("unicycle")
     );
 

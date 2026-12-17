@@ -23,6 +23,9 @@ public final class UnicycleEntity extends Entity {
     private static final double ACCELERATION = 0.018D;
     private static final double BRAKING = 0.035D;
     private double driveSpeed;
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYaw, lerpPitch;
 
     public UnicycleEntity(EntityType<? extends UnicycleEntity> type, Level level) {
         super(type, level);
@@ -34,6 +37,15 @@ public final class UnicycleEntity extends Entity {
         // Vanilla riding input is sent to the server by the mounted player.
         // Keep movement server-authoritative; remote clients receive entity updates.
         if (this.level().isClientSide) {
+            if (this.lerpSteps > 0) {
+                double fraction = 1.0D / this.lerpSteps;
+                this.setPos(Mth.lerp(fraction, this.getX(), this.lerpX),
+                        Mth.lerp(fraction, this.getY(), this.lerpY),
+                        Mth.lerp(fraction, this.getZ(), this.lerpZ));
+                this.setYRot(this.getYRot() + Mth.wrapDegrees(this.lerpYaw - this.getYRot()) * (float) fraction);
+                this.setXRot(Mth.lerp((float) fraction, this.getXRot(), this.lerpPitch));
+                this.lerpSteps--;
+            }
             return;
         }
 
@@ -79,6 +91,23 @@ public final class UnicycleEntity extends Entity {
             velocity = new Vec3(velocity.x, 0.0D, velocity.z);
         }
         this.setDeltaMovement(velocity.multiply(1.0D, 0.98D, 1.0D));
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        // Large corrections (teleports) must not animate across the world.
+        if (steps <= 0 || this.distanceToSqr(x, y, z) > 16.0D) {
+            this.lerpSteps = 0;
+            this.setPos(x, y, z);
+            this.setRot(yaw, pitch);
+            return;
+        }
+        this.lerpX = x;
+        this.lerpY = y;
+        this.lerpZ = z;
+        this.lerpYaw = yaw;
+        this.lerpPitch = pitch;
+        this.lerpSteps = Math.max(2, steps);
     }
 
     @Override
