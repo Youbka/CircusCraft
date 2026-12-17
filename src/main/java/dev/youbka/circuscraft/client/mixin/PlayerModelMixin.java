@@ -66,8 +66,8 @@ public abstract class PlayerModelMixin {
         float down = hipHeight + 3.0F * Mth.cos(phase) - 0.5F;
         float planarDown = Mth.sqrt(down * down + dx * dx);
         float distance = Mth.sqrt(planarDown * planarDown + z * z);
-        // Keep the seat unchanged; extend the two segments only if needed to reach.
-        float length = Math.max(6.0F, distance * 0.505F);
+        // Preserve vanilla limb proportions; unreachable targets are clamped.
+        float length = 6.0F;
         float halfBend = (float) Math.acos(Mth.clamp(distance / (2.0F * length), 0.0F, 1.0F));
         replacement.copyFrom(original);
         replacement.xRot = (float) Math.atan2(z, planarDown) - halfBend;
@@ -103,8 +103,7 @@ public abstract class PlayerModelMixin {
         }
         float phase = unicycle.getWheelAngle(Mth.clamp(ageInTicks - player.tickCount, 0, 1));
         float partial = Mth.clamp(ageInTicks - player.tickCount, 0, 1);
-        float hipHeight = (float)((Mth.lerp(partial, player.yo, player.getY())
-                - Mth.lerp(partial, unicycle.yo, unicycle.getY())) * 16.0 + 24.016 - 12.0 - 8.0);
+        float hipHeight = 8.0F;
         float yawDelta = Mth.wrapDegrees(unicycle.getYRot() - player.yBodyRot) * Mth.DEG_TO_RAD;
         circuscraft$pose(model.rightLeg, circuscraft$right, phase, -1, hipHeight, yawDelta, 0);
         circuscraft$pose(model.leftLeg, circuscraft$left, phase + Mth.PI, 1, hipHeight, yawDelta, 0);
