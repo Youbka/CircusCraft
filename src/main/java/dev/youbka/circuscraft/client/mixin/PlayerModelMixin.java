@@ -107,7 +107,11 @@ public abstract class PlayerModelMixin {
         float turn = Mth.clamp(Mth.wrapDegrees(unicycle.getYRot() - unicycle.yRotO) / 18.0F, -1.0F, 1.0F);
         float sway = Mth.sin(ageInTicks * 0.19F) * 0.12F + turn * 0.20F;
         float reach = Mth.sin(ageInTicks * 0.13F) * 0.08F;
-        if (!player.isUsingItem() && player.getAttackAnim(partial) <= 0.0F) {
+        // First-person hand rendering also calls setupAnim, but with all five
+        // animation arguments set to zero. Do not override that vanilla pose.
+        boolean handRender = limbSwing == 0.0F && limbSwingAmount == 0.0F
+                && ageInTicks == 0.0F && netHeadYaw == 0.0F && headPitch == 0.0F;
+        if (!handRender && !player.isUsingItem() && player.getAttackAnim(partial) <= 0.0F) {
             model.rightArm.xRot = -0.22F + reach;
             model.leftArm.xRot = -0.22F - reach;
             model.rightArm.yRot = 0.0F;
