@@ -20,11 +20,14 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
     private final ModelPart root;
     private final ModelPart wheel;
     private final ModelPart spokes;
+    private final ModelPart rightCrank, leftCrank;
 
     public UnicycleModel(ModelPart root) {
         this.root = root;
         this.wheel = root.getChild("wheel");
         this.spokes = root.getChild("spokes");
+        this.rightCrank = root.getChild("right_crank");
+        this.leftCrank = root.getChild("left_crank");
     }
 
     public static LayerDefinition createLayer() {
@@ -68,13 +71,30 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
                 CubeListBuilder.create().texOffs(48, 0).addBox(-4.0F, 1.0F, -2.0F, 8.0F, 2.0F, 4.0F),
                 PartPose.ZERO);
 
+        addCrank(root, "right_crank", -1);
+        addCrank(root, "left_crank", 1);
         return LayerDefinition.create(mesh, 64, 32);
+    }
+
+    private static void addCrank(PartDefinition root, String name, int side) {
+        PartDefinition crank = root.addOrReplaceChild(name,
+                CubeListBuilder.create().texOffs(16, 16)
+                        .addBox(-0.5F, -0.5F, -0.5F, 1, 4, 1),
+                PartPose.offset(side * 3.5F, 16, 0));
+        crank.addOrReplaceChild("pedal",
+                CubeListBuilder.create().texOffs(0, 0)
+                        .addBox(side < 0 ? -2.5F : -0.5F, -0.5F, -1.5F, 3, 1, 3),
+                PartPose.offset(0, 3, 0));
     }
 
     public void setWheelAngle(float angle) {
         // Both parts share the axle at (0, 16, 0), in the YZ plane.
         wheel.xRot = -angle;
         spokes.xRot = -angle;
+        rightCrank.xRot = -angle;
+        leftCrank.xRot = -angle + (float)Math.PI;
+        rightCrank.getChild("pedal").xRot = -rightCrank.xRot;
+        leftCrank.getChild("pedal").xRot = -leftCrank.xRot;
     }
 
     @Override

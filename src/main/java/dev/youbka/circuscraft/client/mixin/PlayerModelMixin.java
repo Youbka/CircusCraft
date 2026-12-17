@@ -58,14 +58,14 @@ public abstract class PlayerModelMixin {
     @Unique
     private static void circuscraft$pose(ModelPart original, ModelPart replacement, float phase) {
         // Two equal segments: solve a planar knee bend for a circular foot path.
-        float down = 8.5F + 2.0F * Mth.cos(phase);
-        float forward = 2.5F + 2.0F * Mth.sin(phase);
+        float down = 9.0F + 3.0F * Mth.cos(phase);
+        float forward = 3.0F * Mth.sin(phase);
         float distance = Mth.clamp(Mth.sqrt(down * down + forward * forward), 0.1F, 11.9F);
         float halfBend = (float) Math.acos(distance / 12.0F);
         replacement.copyFrom(original);
         replacement.xRot = -(float) Math.atan2(forward, down) - halfBend;
         replacement.yRot = 0;
-        replacement.zRot = 0;
+        replacement.zRot = original.x < 0 ? 0.20F : -0.20F;
         replacement.getChild("shin").xRot = 2.0F * halfBend;
         replacement.getChild("knee").xRot = halfBend;
         PedalParts.replace(original, replacement);
