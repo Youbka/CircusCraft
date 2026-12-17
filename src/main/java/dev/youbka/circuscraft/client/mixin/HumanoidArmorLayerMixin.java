@@ -8,8 +8,6 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.core.Direction;
-import java.util.EnumSet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,8 +26,10 @@ public abstract class HumanoidArmorLayerMixin {
                 CubeListBuilder.create().texOffs(0,16).addBox(-2,0,-2,4,6,4,deformation), PartPose.ZERO);
         PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create().texOffs(0,22)
                 .addBox(-2,0,-2,4,6,4,deformation), PartPose.offset(0,6,0));
+        // Armor textures use the vanilla leg UV layout. Sample the original
+        // bottom square with a closed cuboid, not the shifted shin UV.
         shin.addOrReplaceChild("sole", CubeListBuilder.create().texOffs(0,16)
-                .addBox(-2,0,-2,4,6,4,EnumSet.of(Direction.DOWN)), PartPose.offset(0,0,0));
+                .addBox(-2, -0.05F, -2, 4, 0.1F, 4), PartPose.offset(0,0,0));
         // Cover the hinge with a joint shell following the bisector of the bend.
         upper.addOrReplaceChild("knee", CubeListBuilder.create().texOffs(0,19)
                 .addBox(-2,-2,-2,4,4,4,new CubeDeformation(inflate + 0.15F)),
@@ -40,7 +40,7 @@ public abstract class HumanoidArmorLayerMixin {
         result.getChild("knee").copyFrom(pose.getChild("knee"));
         ModelPart sole = result.getChild("shin").getChild("sole");
         sole.xScale = sole.zScale = 1.0F + inflate / 2.0F;
-        sole.y = inflate + 0.01F;
+        sole.y = 6.0F + inflate + 0.02F;
         return result;
     }
 
