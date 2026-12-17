@@ -9,6 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.Mth;
+import net.minecraft.core.Direction;
+import java.util.EnumSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,12 +27,14 @@ public abstract class PlayerModelMixin {
     @Unique
     private static ModelPart circuscraft$leg(int u, int v, float inflation) {
         MeshDefinition mesh = new MeshDefinition();
-        CubeDeformation deformation = new CubeDeformation(inflation);
+        // Extend both segments slightly into the knee without changing the UV dimensions.
+        CubeDeformation joint = new CubeDeformation(inflation, inflation + 0.35F, inflation);
         PartDefinition upper = mesh.getRoot().addOrReplaceChild("upper",
-                CubeListBuilder.create().texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, deformation),
+                CubeListBuilder.create().texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
                 PartPose.ZERO);
         upper.addOrReplaceChild("shin",
-                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, 0, -2, 4, 6, 4, deformation),
+                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST))
+                        .texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.DOWN)),
                 PartPose.offset(0, 6, 0));
         return LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("upper");
     }
