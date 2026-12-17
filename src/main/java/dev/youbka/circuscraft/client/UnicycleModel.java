@@ -92,7 +92,7 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
     private static void addCrank(PartDefinition root, String name, int side) {
         PartDefinition crank = root.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(16, 16)
-                        .addBox(-0.5F, -0.5F, -0.5F, 1, 4, 1),
+                        .addBox(-0.5F, -0.5F, -0.5F, 1, 3, 1),
                 PartPose.offset(side * 3.5F, 16, 0));
         crank.addOrReplaceChild("pedal",
                 CubeListBuilder.create().texOffs(0, 0)
