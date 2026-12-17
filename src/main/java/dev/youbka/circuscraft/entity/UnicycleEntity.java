@@ -16,8 +16,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 
 public final class UnicycleEntity extends Entity {
+    private static final double MAX_FORWARD_SPEED = 0.34D;
+    private static final double MAX_REVERSE_SPEED = 0.12D;
+    private static final double ACCELERATION = 0.018D;
+    private static final double BRAKING = 0.035D;
+    private static final float TURN_SPEED = 4.0F;
+    private double driveSpeed;
+
     public UnicycleEntity(EntityType<? extends UnicycleEntity> type, Level level) {
         super(type, level);
     }
@@ -25,19 +33,49 @@ public final class UnicycleEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-
-        // An unoccupied unicycle behaves like a small physics object.
-        // Gravity is applied even while onGround() is true so removing its
-        // support immediately makes it fall on the next tick.
-        if (!this.isNoGravity() && !this.isVehicle()) {
-            Vec3 velocity = this.getDeltaMovement().add(0.0D, -0.08D, 0.0D);
-            this.move(MoverType.SELF, velocity);
-
-            if (this.onGround() && velocity.y < 0.0D) {
-                velocity = new Vec3(velocity.x, 0.0D, velocity.z);
-            }
-            this.setDeltaMovement(velocity.multiply(0.98D, 0.98D, 0.98D));
+        // Vanilla riding input is sent to the server by the mounted player.
+        // Keep movement server-authoritative; remote clients receive entity updates.
+        if (this.level().isClientSide) {
+            return;
         }
+
+        Vec3 velocity = this.getDeltaMovement();
+        if (this.getFirstPassenger() instanceof Player rider) {
+            float forward = Mth.clamp(rider.zza, -1.0F, 1.0F);
+            float steering = Mth.clamp(rider.xxa, -1.0F, 1.0F);
+            double target = forward >= 0.0F
+                    ? forward * MAX_FORWARD_SPEED : forward * MAX_REVERSE_SPEED;
+            double rate = Math.abs(target) < Math.abs(driveSpeed)
+                    || target * driveSpeed < 0.0D ? BRAKING : ACCELERATION;
+            if (this.onGround()) {
+                driveSpeed += Mth.clamp(target - driveSpeed, -rate, rate);
+                this.setYRot(Mth.wrapDegrees(this.getYRot() - steering * TURN_SPEED));
+                double yaw = Math.toRadians(this.getYRot());
+                velocity = new Vec3(-Math.sin(yaw) * driveSpeed, velocity.y,
+                        Math.cos(yaw) * driveSpeed);
+            }
+        } else {
+            driveSpeed = 0.0D;
+            velocity = velocity.multiply(0.8D, 1.0D, 0.8D);
+        }
+
+        if (!this.isNoGravity()) {
+            velocity = velocity.add(0.0D, -0.08D, 0.0D);
+        }
+        this.move(MoverType.SELF, velocity);
+        if (this.horizontalCollision) {
+            driveSpeed = 0.0D;
+            velocity = new Vec3(0.0D, velocity.y, 0.0D);
+        }
+        if (this.verticalCollision) {
+            velocity = new Vec3(velocity.x, 0.0D, velocity.z);
+        }
+        this.setDeltaMovement(velocity.multiply(1.0D, 0.98D, 1.0D));
+    }
+
+    @Override
+    public float maxUpStep() {
+        return 0.6F;
     }
 
     @Override
@@ -82,6 +120,8 @@ public final class UnicycleEntity extends Entity {
 
         if (this.getPassengers().isEmpty() && !player.isShiftKeyDown()) {
             if (!this.level().isClientSide) {
+                this.setYRot(player.getYRot());
+                this.driveSpeed = 0.0D;
                 player.startRiding(this);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
