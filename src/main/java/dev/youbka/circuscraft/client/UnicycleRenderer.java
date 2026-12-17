@@ -28,7 +28,6 @@ public final class UnicycleRenderer extends EntityRenderer<UnicycleEntity> {
         poseStack.translate(0.0D, 1.5D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        model.animatePedals(entity, partialTick);
         VertexConsumer vertices = buffer.getBuffer(model.renderType(TEXTURE));
         model.root().render(poseStack, vertices, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
