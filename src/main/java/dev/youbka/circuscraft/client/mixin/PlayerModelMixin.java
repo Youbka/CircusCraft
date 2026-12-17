@@ -103,6 +103,20 @@ public abstract class PlayerModelMixin {
         }
         float phase = unicycle.getWheelAngle(Mth.clamp(ageInTicks - player.tickCount, 0, 1));
         float partial = Mth.clamp(ageInTicks - player.tickCount, 0, 1);
+        // Cosmetic balance pose. Keep vanilla item-use and swing animations.
+        float turn = Mth.clamp(Mth.wrapDegrees(unicycle.getYRot() - unicycle.yRotO) / 18.0F, -1.0F, 1.0F);
+        float sway = Mth.sin(ageInTicks * 0.19F) * 0.12F + turn * 0.20F;
+        float reach = Mth.sin(ageInTicks * 0.13F) * 0.08F;
+        if (!player.isUsingItem() && player.getAttackAnim(partial) <= 0.0F) {
+            model.rightArm.xRot = -0.22F + reach;
+            model.leftArm.xRot = -0.22F - reach;
+            model.rightArm.yRot = 0.0F;
+            model.leftArm.yRot = 0.0F;
+            model.rightArm.zRot = 1.12F + sway;
+            model.leftArm.zRot = -1.12F + sway;
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+        }
         float hipHeight = 8.0F;
         float yawDelta = Mth.wrapDegrees(unicycle.getYRot() - player.yBodyRot) * Mth.DEG_TO_RAD;
         circuscraft$pose(model.rightLeg, circuscraft$right, phase, -1, hipHeight, yawDelta, 0);
