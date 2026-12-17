@@ -45,6 +45,7 @@ public final class UnicycleItem extends Item {
             return InteractionResult.FAIL;
         }
 
+        unicycle.playSound(net.minecraft.sounds.SoundEvents.METAL_PLACE, 0.55F, 1.15F);
         // Placement only: mounting is handled by right-clicking the placed entity.
         if (player == null || !player.getAbilities().instabuild) {
             stack.shrink(1);

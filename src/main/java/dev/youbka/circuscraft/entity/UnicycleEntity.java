@@ -23,6 +23,7 @@ public final class UnicycleEntity extends Entity {
     private static final double MIN_FORWARD_SPEED = 0.12D;
     private static final double ACCELERATION = 0.018D;
     private double driveSpeed;
+    private double soundDistance;
     private boolean hadRider;
     private float accumulatedDamage;
     private float wheelAngle, previousWheelAngle;
@@ -91,7 +92,19 @@ public final class UnicycleEntity extends Entity {
         if (!this.isNoGravity()) {
             velocity = velocity.add(0.0D, -0.08D, 0.0D);
         }
+        double soundX = getX(), soundZ = getZ();
         this.move(MoverType.SELF, velocity);
+        double traveled = Math.hypot(getX() - soundX, getZ() - soundZ);
+        if (onGround() && traveled > 0.015D) {
+            soundDistance += traveled;
+            if (soundDistance >= 0.85D) {
+                soundDistance %= 0.85D;
+                playSound(net.minecraft.sounds.SoundEvents.CHAIN_STEP, 0.16F,
+                        0.9F + (float)Math.min(traveled, 0.34D));
+            }
+        } else {
+            soundDistance = 0;
+        }
         if (this.horizontalCollision) {
             driveSpeed = 0.0D;
             velocity = new Vec3(0.0D, velocity.y, 0.0D);
@@ -169,6 +182,7 @@ public final class UnicycleEntity extends Entity {
                 if (!player.getInventory().add(unicycle)) {
                     this.spawnAtLocation(unicycle);
                 }
+                playSound(net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE, 0.35F, 1.4F);
                 this.discard();
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -178,7 +192,7 @@ public final class UnicycleEntity extends Entity {
             if (!this.level().isClientSide) {
                 this.setYRot(player.getYRot());
                 this.driveSpeed = 0.0D;
-                player.startRiding(this);
+                if (player.startRiding(this)) playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.45F, 0.85F);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -199,7 +213,10 @@ public final class UnicycleEntity extends Entity {
             if (!creative && this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
                 this.spawnAtLocation(new ItemStack(ModItems.UNICYCLE));
             }
+            playSound(net.minecraft.sounds.SoundEvents.CHAIN_BREAK, 0.65F, 0.9F);
             this.discard();
+        } else {
+            playSound(net.minecraft.sounds.SoundEvents.METAL_HIT, 0.4F, 1.2F);
         }
         return true;
     }
