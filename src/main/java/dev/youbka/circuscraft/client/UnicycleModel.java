@@ -58,6 +58,9 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
         root.addOrReplaceChild("fork_right",
                 CubeListBuilder.create().texOffs(32, 0).addBox(1.8F, 7.0F, -0.7F, 1.2F, 10.0F, 1.4F),
                 PartPose.ZERO);
+        root.addOrReplaceChild("fork_bridge",
+                CubeListBuilder.create().texOffs(32, 0).addBox(-3.0F, 6.5F, -0.7F, 6.0F, 1.0F, 1.4F),
+                PartPose.ZERO);
         root.addOrReplaceChild("seat_post",
                 CubeListBuilder.create().texOffs(32, 16).addBox(-1.0F, 3.0F, -1.0F, 2.0F, 7.0F, 2.0F),
                 PartPose.ZERO);
