@@ -1,0 +1,54 @@
+package dev.youbka.circuscraft.client.mixin;
+
+import dev.youbka.circuscraft.client.PedalParts;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(HumanoidArmorLayer.class)
+public abstract class HumanoidArmorLayerMixin {
+    @Unique private static ModelPart circuscraft$armorLeg(ModelPart pose, boolean boots) {
+        MeshDefinition mesh = new MeshDefinition();
+        float inflate = boots ? 1.0F : 0.5F;
+        CubeDeformation deformation = new CubeDeformation(inflate);
+        PartDefinition upper = mesh.getRoot().addOrReplaceChild("upper",
+                CubeListBuilder.create().texOffs(0,16).addBox(-2,0,-2,4,6,4,deformation), PartPose.ZERO);
+        upper.addOrReplaceChild("shin", CubeListBuilder.create().texOffs(0,22)
+                .addBox(-2,0,-2,4,6,4,deformation), PartPose.offset(0,6,0));
+        ModelPart result = LayerDefinition.create(mesh,64,32).bakeRoot().getChild("upper");
+        result.copyFrom(pose);
+        result.getChild("shin").copyFrom(pose.getChild("shin"));
+        return result;
+    }
+
+    @Inject(method="renderArmorPiece", at=@At(value="INVOKE", target="Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;setPartVisibility(Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/world/entity/EquipmentSlot;)V", shift=At.Shift.AFTER))
+    private void circuscraft$armor(PoseStack stack, MultiBufferSource buffers, LivingEntity entity,
+            EquipmentSlot slot, int light, HumanoidModel<?> armor, CallbackInfo ci) {
+        HumanoidArmorLayer<?,?,?> layer = (HumanoidArmorLayer<?,?,?>)(Object)this;
+        HumanoidModel<?> parent = layer.getParentModel();
+        ModelPart right = PedalParts.get(parent.rightLeg);
+        ModelPart left = PedalParts.get(parent.leftLeg);
+        boolean boots = slot == EquipmentSlot.FEET;
+        boolean legs = boots || slot == EquipmentSlot.LEGS;
+        PedalParts.replace(armor.rightLeg, legs && right != null ? circuscraft$armorLeg(right, boots) : null);
+        PedalParts.replace(armor.leftLeg, legs && left != null ? circuscraft$armorLeg(left, boots) : null);
+    }
+
+    @Inject(method="renderArmorPiece", at=@At("RETURN"))
+    private void circuscraft$clear(PoseStack stack, MultiBufferSource buffers, LivingEntity entity,
+            EquipmentSlot slot, int light, HumanoidModel<?> armor, CallbackInfo ci) {
+        PedalParts.replace(armor.rightLeg, null);
+        PedalParts.replace(armor.leftLeg, null);
+    }
+}
