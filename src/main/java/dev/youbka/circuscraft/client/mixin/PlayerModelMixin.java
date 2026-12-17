@@ -56,18 +56,33 @@ public abstract class PlayerModelMixin {
     }
 
     @Unique
-    private static void circuscraft$pose(ModelPart original, ModelPart replacement, float phase) {
-        // Two equal segments: solve a planar knee bend for a circular foot path.
-        float down = 9.0F + 3.0F * Mth.cos(phase);
-        float forward = 3.0F * Mth.sin(phase);
-        float distance = Mth.clamp(Mth.sqrt(down * down + forward * forward), 0.1F, 11.9F);
-        float halfBend = (float) Math.acos(distance / 12.0F);
+    private static void circuscraft$pose(ModelPart original, ModelPart replacement,
+            float phase, float side, float hipHeight, float yawDelta, float inflation) {
+        // Pedal platform center in vehicle model coordinates, converted to rider space.
+        float px = side * 4.5F;
+        float pz = -3.0F * Mth.sin(phase);
+        float dx = px * Mth.cos(yawDelta) - pz * Mth.sin(yawDelta) - original.x;
+        float z = px * Mth.sin(yawDelta) + pz * Mth.cos(yawDelta) - original.z;
+        float down = hipHeight + 3.0F * Mth.cos(phase) - 0.5F;
+        float planarDown = Mth.sqrt(down * down + dx * dx);
+        float distance = Mth.sqrt(planarDown * planarDown + z * z);
+        // Keep the seat unchanged; extend the two segments only if needed to reach.
+        float length = Math.max(6.0F, distance * 0.505F);
+        float halfBend = (float) Math.acos(Mth.clamp(distance / (2.0F * length), 0.0F, 1.0F));
         replacement.copyFrom(original);
-        replacement.xRot = -(float) Math.atan2(forward, down) - halfBend;
+        replacement.xRot = (float) Math.atan2(z, planarDown) - halfBend;
         replacement.yRot = 0;
-        replacement.zRot = original.x < 0 ? 0.20F : -0.20F;
-        replacement.getChild("shin").xRot = 2.0F * halfBend;
-        replacement.getChild("knee").xRot = halfBend;
+        replacement.zRot = -(float) Math.atan2(dx, down);
+        ModelPart shin = replacement.getChild("shin");
+        shin.y = length;
+        shin.xRot = 2.0F * halfBend;
+        ModelPart knee = replacement.getChild("knee");
+        knee.y = length;
+        knee.xRot = halfBend;
+        for (ModelPart surface : new ModelPart[] {replacement.getChild("surface"), shin.getChild("surface")}) {
+            surface.yScale = (inflation + 0.35F) / 3.0F + length / 6.0F;
+            surface.y = length / 2.0F;
+        }
         PedalParts.replace(original, replacement);
     }
 
@@ -87,9 +102,13 @@ public abstract class PlayerModelMixin {
             circuscraft$leftOverlay = circuscraft$leg(0, 48, 0.25F);
         }
         float phase = unicycle.getWheelAngle(Mth.clamp(ageInTicks - player.tickCount, 0, 1));
-        circuscraft$pose(model.rightLeg, circuscraft$right, phase);
-        circuscraft$pose(model.leftLeg, circuscraft$left, phase + Mth.PI);
-        circuscraft$pose(model.rightPants, circuscraft$rightOverlay, phase);
-        circuscraft$pose(model.leftPants, circuscraft$leftOverlay, phase + Mth.PI);
+        float partial = Mth.clamp(ageInTicks - player.tickCount, 0, 1);
+        float hipHeight = (float)((Mth.lerp(partial, player.yo, player.getY())
+                - Mth.lerp(partial, unicycle.yo, unicycle.getY())) * 16.0 + 24.016 - 12.0 - 8.0);
+        float yawDelta = Mth.wrapDegrees(unicycle.getYRot() - player.yBodyRot) * Mth.DEG_TO_RAD;
+        circuscraft$pose(model.rightLeg, circuscraft$right, phase, -1, hipHeight, yawDelta, 0);
+        circuscraft$pose(model.leftLeg, circuscraft$left, phase + Mth.PI, 1, hipHeight, yawDelta, 0);
+        circuscraft$pose(model.rightPants, circuscraft$rightOverlay, phase, -1, hipHeight, yawDelta, 0.25F);
+        circuscraft$pose(model.leftPants, circuscraft$leftOverlay, phase + Mth.PI, 1, hipHeight, yawDelta, 0.25F);
     }
 }
