@@ -39,12 +39,19 @@ public abstract class PlayerModelMixin {
                         EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST))
                         .texOffs(u, v).addBox(-2, -3, -2, 4, 6, 4, EnumSet.of(Direction.DOWN)),
                 PartPose.offset(0, 3, 0));
+        // Joint core: a square cross-section at the knee, sampling the middle
+        // of the trouser texture on all faces instead of the shoe sole.
+        upper.addOrReplaceChild("knee",
+                CubeListBuilder.create().texOffs(u, v + 3).addBox(-2, -2, -2, 4, 4, 4),
+                PartPose.offset(0, 6, 0));
         ModelPart result = LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("upper");
         // Scale only the geometry, not the joint pivots or texture coordinates.
         for (ModelPart surface : new ModelPart[] {result.getChild("surface"), result.getChild("shin").getChild("surface")}) {
             surface.xScale = surface.zScale = 1.0F + inflation / 2.0F;
             surface.yScale = 1.0F + (inflation + 0.35F) / 3.0F;
         }
+        ModelPart knee = result.getChild("knee");
+        knee.xScale = knee.yScale = knee.zScale = 1.0F + inflation / 2.0F;
         return result;
     }
 
@@ -60,6 +67,7 @@ public abstract class PlayerModelMixin {
         replacement.yRot = 0;
         replacement.zRot = 0;
         replacement.getChild("shin").xRot = 2.0F * halfBend;
+        replacement.getChild("knee").xRot = halfBend;
         PedalParts.replace(original, replacement);
     }
 
