@@ -18,9 +18,13 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
             ResourceLocation.fromNamespaceAndPath("circuscraft", "unicycle"), "main");
 
     private final ModelPart root;
+    private final ModelPart wheel;
+    private final ModelPart spokes;
 
     public UnicycleModel(ModelPart root) {
         this.root = root;
+        this.wheel = root.getChild("wheel");
+        this.spokes = root.getChild("spokes");
     }
 
     public static LayerDefinition createLayer() {
@@ -62,6 +66,12 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
                 PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 32);
+    }
+
+    public void setWheelAngle(float angle) {
+        // Both parts share the axle at (0, 16, 0), in the YZ plane.
+        wheel.xRot = -angle;
+        spokes.xRot = -angle;
     }
 
     @Override
