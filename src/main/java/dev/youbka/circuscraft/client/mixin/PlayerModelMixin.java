@@ -1,5 +1,7 @@
 package dev.youbka.circuscraft.client.mixin;
 
+import dev.youbka.circuscraft.client.PedalParts;
+
 import dev.youbka.circuscraft.entity.UnicycleEntity;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;

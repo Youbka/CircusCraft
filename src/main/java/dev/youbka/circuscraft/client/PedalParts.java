@@ -1,4 +1,4 @@
-package dev.youbka.circuscraft.client.mixin;
+package dev.youbka.circuscraft.client;
 import java.util.WeakHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 public final class PedalParts {

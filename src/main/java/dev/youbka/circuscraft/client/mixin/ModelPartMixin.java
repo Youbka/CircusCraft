@@ -1,4 +1,6 @@
 package dev.youbka.circuscraft.client.mixin;
+
+import dev.youbka.circuscraft.client.PedalParts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
