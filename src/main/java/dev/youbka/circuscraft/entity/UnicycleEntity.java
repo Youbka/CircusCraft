@@ -97,10 +97,10 @@ public final class UnicycleEntity extends Entity {
         double traveled = Math.hypot(getX() - soundX, getZ() - soundZ);
         if (onGround() && traveled > 0.015D) {
             soundDistance += traveled;
-            if (soundDistance >= 0.85D) {
-                soundDistance %= 0.85D;
-                playSound(net.minecraft.sounds.SoundEvents.CHAIN_STEP, 0.16F,
-                        0.9F + (float)Math.min(traveled, 0.34D));
+            if (soundDistance >= 1.65D) {
+                soundDistance %= 1.65D;
+                playSound(net.minecraft.sounds.SoundEvents.CHAIN_STEP, 0.075F,
+                        0.78F + (float)Math.min(traveled, 0.34D) * 0.35F);
             }
         } else {
             soundDistance = 0;
