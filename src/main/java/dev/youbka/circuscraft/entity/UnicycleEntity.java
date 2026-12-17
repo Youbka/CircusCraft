@@ -135,7 +135,7 @@ public final class UnicycleEntity extends Entity {
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float partialTick) {
-        return new Vec3(0.0D, 0.95D, 0.0D);
+        return new Vec3(0.0D, 1.04D, 0.0D);
     }
 
     @Override

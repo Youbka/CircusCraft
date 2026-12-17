@@ -2,34 +2,71 @@ package dev.youbka.circuscraft.client.mixin;
 
 import dev.youbka.circuscraft.entity.UnicycleEntity;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerModel.class)
 public abstract class PlayerModelMixin {
+    @Unique private ModelPart circuscraft$right;
+    @Unique private ModelPart circuscraft$left;
+    @Unique private ModelPart circuscraft$rightOverlay;
+    @Unique private ModelPart circuscraft$leftOverlay;
+
+    @Unique
+    private static ModelPart circuscraft$leg(int u, int v, float inflation) {
+        MeshDefinition mesh = new MeshDefinition();
+        CubeDeformation deformation = new CubeDeformation(inflation);
+        PartDefinition upper = mesh.getRoot().addOrReplaceChild("upper",
+                CubeListBuilder.create().texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, deformation),
+                PartPose.ZERO);
+        upper.addOrReplaceChild("shin",
+                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, 0, -2, 4, 6, 4, deformation),
+                PartPose.offset(0, 6, 0));
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("upper");
+    }
+
+    @Unique
+    private static void circuscraft$pose(ModelPart original, ModelPart replacement, float phase) {
+        // Two equal segments: solve a planar knee bend for a circular foot path.
+        float down = 8.5F + 2.0F * Mth.cos(phase);
+        float forward = 2.5F + 2.0F * Mth.sin(phase);
+        float distance = Mth.clamp(Mth.sqrt(down * down + forward * forward), 0.1F, 11.9F);
+        float halfBend = (float) Math.acos(distance / 12.0F);
+        replacement.copyFrom(original);
+        replacement.xRot = -(float) Math.atan2(forward, down) - halfBend;
+        replacement.yRot = 0;
+        replacement.zRot = 0;
+        replacement.getChild("shin").xRot = 2.0F * halfBend;
+        PedalParts.replace(original, replacement);
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void circuscraft$pedal(LivingEntity player, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
-        if (!(player.getVehicle() instanceof UnicycleEntity unicycle)) return;
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
-        float partialTick = Mth.clamp(ageInTicks - player.tickCount, 0.0F, 1.0F);
-        float phase = unicycle.getWheelAngle(partialTick);
-        float swing = Mth.sin(phase) * 0.45F;
-        float lift = Mth.cos(phase) * 1.5F;
-        model.rightLeg.xRot = -0.35F + swing;
-        model.leftLeg.xRot = -0.35F - swing;
-        model.rightLeg.yRot = 0.0F;
-        model.leftLeg.yRot = 0.0F;
-        model.rightLeg.zRot = 0.08F;
-        model.leftLeg.zRot = -0.08F;
-        // Keep vanilla hip pivots intact between renders.
-        model.rightLeg.zRot += lift * 0.025F;
-        model.leftLeg.zRot += lift * 0.025F;
-        model.rightPants.copyFrom(model.rightLeg);
-        model.leftPants.copyFrom(model.leftLeg);
+        PedalParts.replace(model.rightLeg, null);
+        PedalParts.replace(model.leftLeg, null);
+        PedalParts.replace(model.rightPants, null);
+        PedalParts.replace(model.leftPants, null);
+        if (!(player.getVehicle() instanceof UnicycleEntity unicycle)) return;
+        if (circuscraft$right == null) {
+            circuscraft$right = circuscraft$leg(0, 16, 0);
+            circuscraft$left = circuscraft$leg(16, 48, 0);
+            circuscraft$rightOverlay = circuscraft$leg(0, 32, 0.25F);
+            circuscraft$leftOverlay = circuscraft$leg(0, 48, 0.25F);
+        }
+        float phase = unicycle.getWheelAngle(Mth.clamp(ageInTicks - player.tickCount, 0, 1));
+        circuscraft$pose(model.rightLeg, circuscraft$right, phase);
+        circuscraft$pose(model.leftLeg, circuscraft$left, phase + Mth.PI);
+        circuscraft$pose(model.rightPants, circuscraft$rightOverlay, phase);
+        circuscraft$pose(model.leftPants, circuscraft$leftOverlay, phase + Mth.PI);
     }
 }

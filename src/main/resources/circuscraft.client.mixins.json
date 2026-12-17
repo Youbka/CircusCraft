@@ -3,7 +3,8 @@
   "package": "dev.youbka.circuscraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "ModelPartMixin"
   ],
   "injectors": {
     "defaultRequire": 1
