@@ -20,8 +20,10 @@ import net.minecraft.util.Mth;
 
 public final class UnicycleEntity extends Entity {
     private static final double MAX_FORWARD_SPEED = 0.34D;
+    private static final double MIN_FORWARD_SPEED = 0.12D;
     private static final double ACCELERATION = 0.018D;
     private double driveSpeed;
+    private float wheelAngle, previousWheelAngle;
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
     private float lerpYaw, lerpPitch;
@@ -36,6 +38,8 @@ public final class UnicycleEntity extends Entity {
         // Vanilla riding input is sent to the server by the mounted player.
         // Keep movement server-authoritative; remote clients receive entity updates.
         if (this.level().isClientSide) {
+            this.previousWheelAngle = this.wheelAngle;
+            double oldX = this.getX(), oldZ = this.getZ();
             if (this.lerpSteps > 0) {
                 double fraction = 1.0D / this.lerpSteps;
                 this.setPos(Mth.lerp(fraction, this.getX(), this.lerpX),
@@ -45,16 +49,23 @@ public final class UnicycleEntity extends Entity {
                 this.setXRot(Mth.lerp((float) fraction, this.getXRot(), this.lerpPitch));
                 this.lerpSteps--;
             }
+            double distance = Math.hypot(this.getX() - oldX, this.getZ() - oldZ);
+            this.wheelAngle += (float) (distance / 0.5D);
+            if (this.wheelAngle >= Mth.TWO_PI) {
+                this.wheelAngle -= Mth.TWO_PI;
+                this.previousWheelAngle -= Mth.TWO_PI;
+            }
             return;
         }
 
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
-            // Automatic forward drive; the rider controls direction, not throttle.
+            // Automatic forward drive with optional pedaling boost.
             float strafe = Mth.clamp(rider.xxa, -1.0F, 1.0F) * 0.5F;
             this.setYRot(rider.getYRot());
             if (this.onGround()) {
-                driveSpeed = Math.min(MAX_FORWARD_SPEED, driveSpeed + ACCELERATION);
+                double target = Mth.lerp(Mth.clamp(rider.zza, 0.0F, 1.0F), MIN_FORWARD_SPEED, MAX_FORWARD_SPEED);
+                driveSpeed += Mth.clamp(target - driveSpeed, -ACCELERATION, ACCELERATION);
                 Vec3 direction = new Vec3(strafe, 0.0D, 1.0D).normalize()
                         .yRot(-this.getYRot() * Mth.DEG_TO_RAD);
                 velocity = new Vec3(direction.x * driveSpeed, velocity.y,
@@ -77,6 +88,10 @@ public final class UnicycleEntity extends Entity {
             velocity = new Vec3(velocity.x, 0.0D, velocity.z);
         }
         this.setDeltaMovement(velocity.multiply(1.0D, 0.98D, 1.0D));
+    }
+
+    public float getWheelAngle(float partialTick) {
+        return Mth.lerp(partialTick, this.previousWheelAngle, this.wheelAngle);
     }
 
     @Override

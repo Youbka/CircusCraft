@@ -18,9 +18,15 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
             ResourceLocation.fromNamespaceAndPath("circuscraft", "unicycle"), "main");
 
     private final ModelPart root;
+    private final ModelPart wheel, spokes, crank, leftPedal, rightPedal;
 
     public UnicycleModel(ModelPart root) {
         this.root = root;
+        this.wheel = root.getChild("wheel");
+        this.spokes = root.getChild("spokes");
+        this.crank = root.getChild("crank");
+        this.leftPedal = crank.getChild("left_pedal");
+        this.rightPedal = crank.getChild("right_pedal");
     }
 
     public static LayerDefinition createLayer() {
@@ -45,6 +51,18 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
                     PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, angle, 0.0F, 0.0F));
         }
 
+        PartDefinition crank = root.addOrReplaceChild("crank",
+                CubeListBuilder.create().texOffs(16, 16)
+                        .addBox(-1.0F, -5.0F, -4.0F, 2.0F, 5.0F, 1.0F)
+                        .addBox(-1.0F, 0.0F, 3.0F, 2.0F, 5.0F, 1.0F),
+                PartPose.offset(0.0F, 16.0F, 0.0F));
+        crank.addOrReplaceChild("left_pedal",
+                CubeListBuilder.create().texOffs(16, 16).addBox(-2.0F, -0.5F, -2.0F, 4.0F, 1.0F, 4.0F),
+                PartPose.offset(0.0F, -5.0F, -4.0F));
+        crank.addOrReplaceChild("right_pedal",
+                CubeListBuilder.create().texOffs(16, 16).addBox(-2.0F, -0.5F, -2.0F, 4.0F, 1.0F, 4.0F),
+                PartPose.offset(0.0F, 5.0F, 4.0F));
+
         root.addOrReplaceChild("hub",
                 CubeListBuilder.create().texOffs(16, 16).addBox(-2.0F, 14.0F, -2.0F, 4.0F, 4.0F, 4.0F),
                 PartPose.ZERO);
@@ -62,6 +80,15 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
                 PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 64, 32);
+    }
+
+    public void animatePedals(UnicycleEntity entity, float partialTick) {
+        float angle = entity.getWheelAngle(partialTick);
+        wheel.zRot = angle;
+        spokes.zRot = angle;
+        crank.zRot = angle;
+        leftPedal.zRot = -angle;
+        rightPedal.zRot = -angle;
     }
 
     @Override
