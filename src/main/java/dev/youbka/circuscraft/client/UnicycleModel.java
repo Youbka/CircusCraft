@@ -45,7 +45,7 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
         for (int i = 0; i < 4; i++) {
             float angle = (float) (Math.PI * i / 4.0);
             spokes.addOrReplaceChild("spoke_" + i,
-                    CubeListBuilder.create().texOffs(16, 0).addBox(-0.6F, -7.0F, -0.6F, 1.2F, 7.0F, 1.2F),
+                    CubeListBuilder.create().texOffs(16, 0).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F),
                     PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, angle, 0.0F, 0.0F));
         }
 
