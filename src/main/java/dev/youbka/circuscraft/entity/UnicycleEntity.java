@@ -21,7 +21,6 @@ import net.minecraft.util.Mth;
 public final class UnicycleEntity extends Entity {
     private static final double MAX_FORWARD_SPEED = 0.34D;
     private static final double ACCELERATION = 0.018D;
-    private static final double BRAKING = 0.035D;
     private double driveSpeed;
     private int lerpSteps;
     private double lerpX, lerpY, lerpZ;
@@ -51,32 +50,19 @@ public final class UnicycleEntity extends Entity {
 
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
-            // Match vanilla horse steering: rider yaw defines the local movement axes.
-            float forward = Mth.clamp(rider.zza, -1.0F, 1.0F);
+            // Automatic forward drive; the rider controls direction, not throttle.
             float strafe = Mth.clamp(rider.xxa, -1.0F, 1.0F) * 0.5F;
-            if (forward < 0.0F) {
-                forward *= 0.25F;
-            }
             this.setYRot(rider.getYRot());
-            Vec3 input = new Vec3(strafe, 0.0D, forward);
-            double magnitude = Math.min(1.0D, input.length());
-            double target = magnitude * MAX_FORWARD_SPEED;
             if (this.onGround()) {
-                double rate = target < driveSpeed ? BRAKING : ACCELERATION;
-                driveSpeed += Mth.clamp(target - driveSpeed, -rate, rate);
-                if (magnitude > 1.0E-6D) {
-                    Vec3 direction = input.normalize().yRot(-this.getYRot() * Mth.DEG_TO_RAD);
-                    velocity = new Vec3(direction.x * driveSpeed, velocity.y,
-                            direction.z * driveSpeed);
-                } else {
-                    Vec3 horizontal = new Vec3(velocity.x, 0.0D, velocity.z).normalize();
-                    velocity = new Vec3(horizontal.x * driveSpeed, velocity.y,
-                            horizontal.z * driveSpeed);
-                }
+                driveSpeed = Math.min(MAX_FORWARD_SPEED, driveSpeed + ACCELERATION);
+                Vec3 direction = new Vec3(strafe, 0.0D, 1.0D).normalize()
+                        .yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+                velocity = new Vec3(direction.x * driveSpeed, velocity.y,
+                        direction.z * driveSpeed);
             }
         } else {
             driveSpeed = 0.0D;
-            velocity = velocity.multiply(0.8D, 1.0D, 0.8D);
+            velocity = new Vec3(0.0D, velocity.y, 0.0D);
         }
 
         if (!this.isNoGravity()) {
