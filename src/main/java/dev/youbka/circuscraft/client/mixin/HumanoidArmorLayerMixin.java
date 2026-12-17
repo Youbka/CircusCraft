@@ -26,9 +26,14 @@ public abstract class HumanoidArmorLayerMixin {
                 CubeListBuilder.create().texOffs(0,16).addBox(-2,0,-2,4,6,4,deformation), PartPose.ZERO);
         upper.addOrReplaceChild("shin", CubeListBuilder.create().texOffs(0,22)
                 .addBox(-2,0,-2,4,6,4,deformation), PartPose.offset(0,6,0));
+        // Cover the hinge with a joint shell following the bisector of the bend.
+        upper.addOrReplaceChild("knee", CubeListBuilder.create().texOffs(0,19)
+                .addBox(-2,-2,-2,4,4,4,new CubeDeformation(inflate + 0.15F)),
+                PartPose.offset(0,6,0));
         ModelPart result = LayerDefinition.create(mesh,64,32).bakeRoot().getChild("upper");
         result.copyFrom(pose);
         result.getChild("shin").copyFrom(pose.getChild("shin"));
+        result.getChild("knee").copyFrom(pose.getChild("knee"));
         return result;
     }
 
