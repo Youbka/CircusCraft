@@ -23,6 +23,7 @@ public final class UnicycleEntity extends Entity {
     private static final double MIN_FORWARD_SPEED = 0.12D;
     private static final double ACCELERATION = 0.018D;
     private double driveSpeed;
+    private boolean hadRider;
     private float accumulatedDamage;
     private float wheelAngle, previousWheelAngle;
     private int lerpSteps;
@@ -62,6 +63,7 @@ public final class UnicycleEntity extends Entity {
         if (accumulatedDamage > 0.0F) accumulatedDamage = Math.max(0.0F, accumulatedDamage - 1.0F);
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
+            hadRider = true;
             // Automatic forward drive with optional pedaling boost.
             float strafe = Mth.clamp(rider.xxa, -1.0F, 1.0F) * 0.5F;
             this.setYRot(rider.getYRot());
@@ -75,7 +77,15 @@ public final class UnicycleEntity extends Entity {
             }
         } else {
             driveSpeed = 0.0D;
-            velocity = new Vec3(0.0D, velocity.y, 0.0D);
+            if (hadRider) {
+                velocity = new Vec3(0.0D, velocity.y, 0.0D);
+                hadRider = false;
+            }
+            // Retain external pushes, with friction on the ground.
+            double friction = this.onGround() ? 0.65D : 0.91D;
+            velocity = velocity.multiply(friction, 1.0D, friction);
+            if (velocity.horizontalDistanceSqr() < 0.000001D)
+                velocity = new Vec3(0.0D, velocity.y, 0.0D);
         }
 
         if (!this.isNoGravity()) {
@@ -90,6 +100,12 @@ public final class UnicycleEntity extends Entity {
             velocity = new Vec3(velocity.x, 0.0D, velocity.z);
         }
         this.setDeltaMovement(velocity.multiply(1.0D, 0.98D, 1.0D));
+        if (!this.isVehicle()) {
+            for (Entity other : this.level().getEntities(this, this.getBoundingBox().inflate(0.15D, 0.0D, 0.15D),
+                    e -> e.isPushable() && !e.isSpectator() && !this.isPassengerOfSameVehicle(e))) {
+                this.push(other);
+            }
+        }
     }
 
     public float getWheelAngle(float partialTick) {
@@ -202,6 +218,11 @@ public final class UnicycleEntity extends Entity {
     public boolean canCollideWith(Entity other) {
         return !this.isPassengerOfSameVehicle(other)
                 && (other.canBeCollidedWith() || other.isPushable());
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isRemoved() && !this.isVehicle();
     }
 
     @Override
