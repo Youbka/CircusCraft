@@ -20,10 +20,8 @@ import net.minecraft.util.Mth;
 
 public final class UnicycleEntity extends Entity {
     private static final double MAX_FORWARD_SPEED = 0.34D;
-    private static final double MAX_REVERSE_SPEED = 0.12D;
     private static final double ACCELERATION = 0.018D;
     private static final double BRAKING = 0.035D;
-    private static final float TURN_SPEED = 4.0F;
     private double driveSpeed;
 
     public UnicycleEntity(EntityType<? extends UnicycleEntity> type, Level level) {
@@ -41,18 +39,28 @@ public final class UnicycleEntity extends Entity {
 
         Vec3 velocity = this.getDeltaMovement();
         if (this.getFirstPassenger() instanceof Player rider) {
+            // Match vanilla horse steering: rider yaw defines the local movement axes.
             float forward = Mth.clamp(rider.zza, -1.0F, 1.0F);
-            float steering = Mth.clamp(rider.xxa, -1.0F, 1.0F);
-            double target = forward >= 0.0F
-                    ? forward * MAX_FORWARD_SPEED : forward * MAX_REVERSE_SPEED;
-            double rate = Math.abs(target) < Math.abs(driveSpeed)
-                    || target * driveSpeed < 0.0D ? BRAKING : ACCELERATION;
+            float strafe = Mth.clamp(rider.xxa, -1.0F, 1.0F) * 0.5F;
+            if (forward < 0.0F) {
+                forward *= 0.25F;
+            }
+            this.setYRot(rider.getYRot());
+            Vec3 input = new Vec3(strafe, 0.0D, forward);
+            double magnitude = Math.min(1.0D, input.length());
+            double target = magnitude * MAX_FORWARD_SPEED;
             if (this.onGround()) {
+                double rate = target < driveSpeed ? BRAKING : ACCELERATION;
                 driveSpeed += Mth.clamp(target - driveSpeed, -rate, rate);
-                this.setYRot(Mth.wrapDegrees(this.getYRot() - steering * TURN_SPEED));
-                double yaw = Math.toRadians(this.getYRot());
-                velocity = new Vec3(-Math.sin(yaw) * driveSpeed, velocity.y,
-                        Math.cos(yaw) * driveSpeed);
+                if (magnitude > 1.0E-6D) {
+                    Vec3 direction = input.normalize().yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+                    velocity = new Vec3(direction.x * driveSpeed, velocity.y,
+                            direction.z * driveSpeed);
+                } else {
+                    Vec3 horizontal = new Vec3(velocity.x, 0.0D, velocity.z).normalize();
+                    velocity = new Vec3(horizontal.x * driveSpeed, velocity.y,
+                            horizontal.z * driveSpeed);
+                }
             }
         } else {
             driveSpeed = 0.0D;
@@ -75,7 +83,7 @@ public final class UnicycleEntity extends Entity {
 
     @Override
     public float maxUpStep() {
-        return 0.6F;
+        return 1.0F;
     }
 
     @Override
@@ -145,6 +153,17 @@ public final class UnicycleEntity extends Entity {
     @Override
     public ItemStack getPickResult() {
         return new ItemStack(ModItems.UNICYCLE);
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return !this.isRemoved();
+    }
+
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return !this.isPassengerOfSameVehicle(other)
+                && (other.canBeCollidedWith() || other.isPushable());
     }
 
     @Override
