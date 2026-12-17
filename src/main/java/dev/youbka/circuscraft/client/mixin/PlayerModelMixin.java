@@ -27,16 +27,25 @@ public abstract class PlayerModelMixin {
     @Unique
     private static ModelPart circuscraft$leg(int u, int v, float inflation) {
         MeshDefinition mesh = new MeshDefinition();
-        // Extend both segments slightly into the knee without changing the UV dimensions.
-        CubeDeformation joint = new CubeDeformation(inflation, inflation + 0.35F, inflation);
         PartDefinition upper = mesh.getRoot().addOrReplaceChild("upper",
-                CubeListBuilder.create().texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
-                PartPose.ZERO);
-        upper.addOrReplaceChild("shin",
-                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST))
-                        .texOffs(u, v).addBox(-2, 0, -2, 4, 6, 4, joint, EnumSet.of(Direction.DOWN)),
-                PartPose.offset(0, 6, 0));
-        return LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("upper");
+                CubeListBuilder.create(), PartPose.ZERO);
+        upper.addOrReplaceChild("surface",
+                CubeListBuilder.create().texOffs(u, v).addBox(-2, -3, -2, 4, 6, 4,
+                        EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
+                PartPose.offset(0, 3, 0));
+        PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create(), PartPose.offset(0, 6, 0));
+        shin.addOrReplaceChild("surface",
+                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, -3, -2, 4, 6, 4,
+                        EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST))
+                        .texOffs(u, v).addBox(-2, -3, -2, 4, 6, 4, EnumSet.of(Direction.DOWN)),
+                PartPose.offset(0, 3, 0));
+        ModelPart result = LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("upper");
+        // Scale only the geometry, not the joint pivots or texture coordinates.
+        for (ModelPart surface : new ModelPart[] {result.getChild("surface"), result.getChild("shin").getChild("surface")}) {
+            surface.xScale = surface.zScale = 1.0F + inflation / 2.0F;
+            surface.yScale = 1.0F + (inflation + 0.35F) / 3.0F;
+        }
+        return result;
     }
 
     @Unique
