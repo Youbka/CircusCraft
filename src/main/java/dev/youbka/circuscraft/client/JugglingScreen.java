@@ -16,6 +16,11 @@ public final class JugglingScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Keep the world and the juggling HUD sharp; no vanilla menu blur or dimming.
+    }
+
+    @Override
     public boolean isPauseScreen() { return false; }
 
     @Override
