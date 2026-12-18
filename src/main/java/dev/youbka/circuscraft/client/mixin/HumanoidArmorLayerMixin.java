@@ -8,6 +8,8 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.Direction;
+import java.util.EnumSet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,17 +22,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HumanoidArmorLayerMixin {
     @Unique private static ModelPart circuscraft$armorLeg(ModelPart pose, boolean boots) {
         if (boots) {
-            // Keep the entire vanilla boot UV layout intact. Its transparent
-            // upper rows remain invisible, and the visible boot follows the shin.
+            // Use only the lower six rows of the vanilla leg side UVs.
+            // Keep the original bottom UV and avoid vertical inflation at the knee.
             MeshDefinition bootMesh = new MeshDefinition();
             PartDefinition hip = bootMesh.getRoot().addOrReplaceChild("hip",
                     CubeListBuilder.create(), PartPose.ZERO);
-            hip.addOrReplaceChild("boot", CubeListBuilder.create().texOffs(0,16)
-                    .addBox(-2,-6,-2,4,12,4,new CubeDeformation(1.0F)),
+            PartDefinition boot = hip.addOrReplaceChild("boot", CubeListBuilder.create(),
                     PartPose.offset(0,6,0));
+            boot.addOrReplaceChild("shell", CubeListBuilder.create().texOffs(0,22)
+                    .addBox(-2,0,-2,4,6,4,EnumSet.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST))
+                    .texOffs(0,16).addBox(-2,5.95F,-2,4,0.1F,4),
+                    PartPose.ZERO);
             ModelPart result = LayerDefinition.create(bootMesh,64,32).bakeRoot().getChild("hip");
             result.copyFrom(pose);
-            result.getChild("boot").copyFrom(pose.getChild("shin"));
+            ModelPart bootPart = result.getChild("boot");
+            bootPart.copyFrom(pose.getChild("shin"));
+            ModelPart shell = bootPart.getChild("shell");
+            shell.xScale = shell.zScale = 1.5F;
+            // Keep the upper rim away from the hinge, and cover the foot below.
+            shell.yScale = 1.0F;
+            shell.y = 0.75F;
             return result;
         }
         MeshDefinition mesh = new MeshDefinition();
