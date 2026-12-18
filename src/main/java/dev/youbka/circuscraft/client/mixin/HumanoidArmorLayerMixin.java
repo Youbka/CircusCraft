@@ -30,16 +30,15 @@ public abstract class HumanoidArmorLayerMixin {
             PartDefinition boot = hip.addOrReplaceChild("boot", CubeListBuilder.create(),
                     PartPose.offset(0,6,0));
             boot.addOrReplaceChild("shell", CubeListBuilder.create().texOffs(0,22)
-                    .addBox(-2,0,-2,4,6,4,EnumSet.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST))
-                    .texOffs(0,22).addBox(-2,0,-2,4,0.1F,4,EnumSet.of(Direction.UP))
-                    .texOffs(0,16).addBox(-2,5.95F,-2,4,0.1F,4),
+                    .addBox(-2,0,-2,4,6,4)
+                    .texOffs(0,16).addBox(-2,6.01F,-2,4,0.1F,4),
                     PartPose.ZERO);
             ModelPart result = LayerDefinition.create(bootMesh,64,32).bakeRoot().getChild("hip");
             result.copyFrom(pose);
             ModelPart bootPart = result.getChild("boot");
             bootPart.copyFrom(pose.getChild("shin"));
             ModelPart shell = bootPart.getChild("shell");
-            shell.xScale = shell.zScale = 1.55F;
+            shell.xScale = shell.zScale = 1.5F;
             // Keep the upper rim away from the hinge, and cover the foot below.
             shell.yScale = 1.0F;
             shell.y = 0.75F;
