@@ -46,7 +46,7 @@ public final class JugglingHud {
         if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_4) {
             if (action == GLFW.GLFW_PRESS) {
                 int pressed = key - GLFW.GLFW_KEY_1;
-                if (pressed != lane || position < HIT_START || position > HIT_END) { fail(); return true; }
+                if (pressed != lane || position < HIT_START || position > HIT_END) return true;
                 position -= 100;
                 score++; active = pressed; flashTicks = 5;
                 lane = RANDOM.nextInt(4);
