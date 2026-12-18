@@ -34,10 +34,25 @@ public abstract class PlayerModelMixin {
                         EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
                 PartPose.offset(0, 3, 0));
         PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create(), PartPose.offset(0, 6, 0));
-        shin.addOrReplaceChild("surface",
-                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, -3, -2, 4, 6, 4)
-                        .texOffs(u, v).addBox(-2, 2.99F, -2, 4, 0.02F, 4, EnumSet.of(Direction.DOWN)),
-                PartPose.offset(0, 3, 0));
+        CubeListBuilder shinSurface = CubeListBuilder.create().texOffs(u, v + 6)
+                .addBox(-2, -3, -2, 4, 6, 4,
+                        EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+        // Each bottom quad is one skin texel. The north/south edges own
+        // the corners; the two remaining edges use their adjacent side rows.
+        for (int z = 0; z < 4; z++) {
+            for (int x = 0; x < 4; x++) {
+                int tu, tv;
+                if (z == 0) { tu = u + 4 + x; tv = v + 15; }
+                else if (z == 3) { tu = u + 15 - x; tv = v + 15; }
+                else if (x == 0) { tu = u + 3 - z; tv = v + 15; }
+                else if (x == 3) { tu = u + 8 + z; tv = v + 15; }
+                else { tu = u + 8 + x; tv = v + z; }
+                // Vanilla cube bottom UV begins at texOffs + depth + width.
+                shinSurface.texOffs(tu - 2, tv)
+                        .addBox(x - 2, 2.99F, z - 2, 1, 0.01F, 1, EnumSet.of(Direction.DOWN));
+            }
+        }
+        shin.addOrReplaceChild("surface", shinSurface, PartPose.offset(0, 3, 0));
         // Joint core: a square cross-section at the knee, sampling the middle
         // of the trouser texture on all faces instead of the shoe sole.
         upper.addOrReplaceChild("knee",
