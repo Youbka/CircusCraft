@@ -24,7 +24,7 @@ public final class JugglingState {
         ServerPlayNetworking.registerGlobalReceiver(Update.TYPE,(packet,ctx)->{
             var p=ctx.player();
             int s=packet.speed();
-            ((Access)p).circuscraft$setSpeed(valid(p)&&s>=400&&s<=750?s:0);
+            ((Access)p).circuscraft$setSpeed(valid(p)&&s>=300&&s<=750?s:0);
             deadlines.put(p,p.level().getGameTime()+40);
         });
         ServerTickEvents.END_WORLD_TICK.register(world->{
