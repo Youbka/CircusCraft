@@ -102,10 +102,10 @@ public final class UnicycleModel extends EntityModel<UnicycleEntity> {
 
     public void setWheelAngle(float angle) {
         // Both parts share the axle at (0, 16, 0), in the YZ plane.
-        wheel.xRot = -angle;
-        spokes.xRot = -angle;
-        rightCrank.xRot = -angle;
-        leftCrank.xRot = -angle + (float)Math.PI;
+        wheel.xRot = angle;
+        spokes.xRot = angle;
+        rightCrank.xRot = angle;
+        leftCrank.xRot = angle + (float)Math.PI;
         rightCrank.getChild("pedal").xRot = -rightCrank.xRot;
         leftCrank.getChild("pedal").xRot = -leftCrank.xRot;
     }

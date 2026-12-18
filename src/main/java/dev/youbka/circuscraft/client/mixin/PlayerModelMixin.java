@@ -74,7 +74,7 @@ public abstract class PlayerModelMixin {
             float phase, float side, float hipHeight, float yawDelta, float inflation) {
         // Pedal platform center in vehicle model coordinates, converted to rider space.
         float px = side * 4.5F;
-        float pz = -3.0F * Mth.sin(phase);
+        float pz = 3.0F * Mth.sin(phase);
         float dx = px * Mth.cos(yawDelta) - pz * Mth.sin(yawDelta) - original.x;
         float z = px * Mth.sin(yawDelta) + pz * Mth.cos(yawDelta) - original.z;
         float down = hipHeight + 3.0F * Mth.cos(phase) - 0.5F;
