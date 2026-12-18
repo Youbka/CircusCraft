@@ -108,6 +108,15 @@ public abstract class PlayerModelMixin {
         PedalParts.replace(model.leftLeg, null);
         PedalParts.replace(model.rightPants, null);
         PedalParts.replace(model.leftPants, null);
+        boolean juggling = player instanceof net.minecraft.client.player.AbstractClientPlayer cp && dev.youbka.circuscraft.JugglingState.active(cp) && ageInTicks != 0;
+        if(juggling){
+            float t=dev.youbka.circuscraft.client.JugglingLayer.phase((net.minecraft.client.player.AbstractClientPlayer)player,ageInTicks)*Mth.TWO_PI;
+            model.rightArm.xRot=-1.25F+0.22F*Mth.sin(t);
+            model.leftArm.xRot=-1.25F-0.22F*Mth.sin(t);
+            model.rightArm.yRot=-0.10F;model.leftArm.yRot=0.10F;
+            model.rightArm.zRot=0.08F;model.leftArm.zRot=-0.08F;
+            model.rightSleeve.copyFrom(model.rightArm);model.leftSleeve.copyFrom(model.leftArm);
+        }
         if (!(player.getVehicle() instanceof UnicycleEntity unicycle)) return;
         if (circuscraft$right == null) {
             circuscraft$right = circuscraft$leg(0, 16, 0);
@@ -125,7 +134,7 @@ public abstract class PlayerModelMixin {
         // animation arguments set to zero. Do not override that vanilla pose.
         boolean handRender = limbSwing == 0.0F && limbSwingAmount == 0.0F
                 && ageInTicks == 0.0F && netHeadYaw == 0.0F && headPitch == 0.0F;
-        if (!handRender && !player.isUsingItem() && player.getAttackAnim(partial) <= 0.0F) {
+        if (!juggling && !handRender && !player.isUsingItem() && player.getAttackAnim(partial) <= 0.0F) {
             model.rightArm.xRot = -0.22F + reach;
             model.leftArm.xRot = -0.22F - reach;
             model.rightArm.yRot = 0.0F;

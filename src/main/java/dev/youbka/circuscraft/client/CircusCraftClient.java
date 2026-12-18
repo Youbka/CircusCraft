@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
 public final class CircusCraftClient implements ClientModInitializer {
+    private int lastSpeed = -1, heartbeat;
     @Override
     public void onInitializeClient() {
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -24,7 +25,20 @@ public final class CircusCraftClient implements ClientModInitializer {
             return InteractionResultHolder.pass(stack);
         });
         HudRenderCallback.EVENT.register((graphics, delta) -> JugglingHud.render(graphics, delta.getGameTimeDeltaPartialTick(false)));
-        ClientTickEvents.END_CLIENT_TICK.register(JugglingHud::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            JugglingHud.tick(mc);
+            if(mc.player==null){lastSpeed=-1;return;}
+            int speed=JugglingHud.visualSpeed();
+            if(speed!=lastSpeed || ++heartbeat>=10){
+                if(net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.youbka.circuscraft.JugglingState.Update.TYPE))
+                    net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.youbka.circuscraft.JugglingState.Update(speed));
+                lastSpeed=speed;heartbeat=0;
+            }
+        });
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type,renderer,helper,context)->{
+            if(renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer)
+                helper.register(new JugglingLayer(playerRenderer));
+        });
         EntityModelLayerRegistry.registerModelLayer(UnicycleModel.LAYER, UnicycleModel::createLayer);
         EntityRendererRegistry.register(ModEntities.UNICYCLE, UnicycleRenderer::new);
     }

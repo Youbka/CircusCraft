@@ -15,6 +15,7 @@ public final class JugglingHud {
     private static final java.util.Random RANDOM = new java.util.Random();
     private static final float HIT_START = 70, HIT_END = 94;
     private static float speed() { return Math.min(7.5F, 4F + score * 0.08F); }
+    public static int visualSpeed() { return hand == null ? 0 : Math.round(speed()*100); }
     private static void fail() {
         hand = null;
         var player = Minecraft.getInstance().player;

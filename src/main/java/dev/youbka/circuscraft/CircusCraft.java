@@ -25,6 +25,7 @@ public final class CircusCraft implements ModInitializer {
         ModSounds.initialize();
         ModItems.initialize();
         ModItemGroups.initialize();
+        JugglingState.initialize();
 
         // 1.21.1 has no equipment-change event matching the newer API.
         // Track the head slot on the server and play the agreed sounds on transitions.

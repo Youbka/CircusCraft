@@ -24,6 +24,7 @@
     "fabric-api": "*"
   },
   "mixins": [
+    "circuscraft.mixins.json",
     "circuscraft.client.mixins.json"
   ]
 }

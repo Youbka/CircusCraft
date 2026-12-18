@@ -7,7 +7,8 @@
     "ModelPartMixin",
     "HumanoidArmorLayerMixin",
     "PlayerRendererMixin",
-    "KeyboardHandlerMixin"
+    "KeyboardHandlerMixin",
+    "JugglingHeldItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
