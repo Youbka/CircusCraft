@@ -8,6 +8,7 @@
     "HumanoidArmorLayerMixin",
     "PlayerRendererMixin",
     "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
     "JugglingHeldItemMixin"
   ],
   "injectors": {
