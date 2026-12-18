@@ -7,6 +7,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,6 +30,8 @@ public abstract class PlayerRendererMixin {
             stack.mulPose(Axis.XP.rotationDegrees(cycle.getHitWobble(partialTick)));
             stack.mulPose(Axis.YP.rotationDegrees(-rotation));
             stack.translate(-dx, -dy, -dz);
+            Vec3 mount = cycle.getMountRenderOffset(partialTick);
+            stack.translate(mount.x, mount.y, mount.z);
         }
     }
 

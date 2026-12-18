@@ -27,6 +27,9 @@ public final class UnicycleEntity extends Entity {
     private boolean hadRider;
     private float accumulatedDamage;
     private float lean, previousLean;
+    private Entity animatedPassenger;
+    private int mountTicks = 8;
+    private Vec3 mountOffset = Vec3.ZERO;
     private int wobbleTicks, wobbleDirection = 1;
     private float wheelAngle, previousWheelAngle;
     private int lerpSteps;
@@ -43,6 +46,18 @@ public final class UnicycleEntity extends Entity {
         // Vanilla riding input is sent to the server by the mounted player.
         // Keep movement server-authoritative; remote clients receive entity updates.
         if (this.level().isClientSide) {
+            Entity passenger = getFirstPassenger();
+            if (passenger != animatedPassenger) {
+                animatedPassenger = passenger;
+                mountTicks = passenger == null ? 8 : 0;
+                if (passenger != null) {
+                    // Start near the previous rendered position, bounded to avoid
+                    // animating long network corrections or teleports.
+                    Vec3 offset = new Vec3(passenger.xOld - passenger.getX(),
+                            passenger.yOld - passenger.getY(), passenger.zOld - passenger.getZ());
+                    mountOffset = offset.lengthSqr() <= 9.0D ? offset : Vec3.ZERO;
+                }
+            } else if (mountTicks < 8) mountTicks++;
             this.previousWheelAngle = this.wheelAngle;
             previousLean = lean;
             float oldYaw = getYRot();
@@ -145,6 +160,13 @@ public final class UnicycleEntity extends Entity {
         } else {
             super.handleEntityEvent(event);
         }
+    }
+
+    public Vec3 getMountRenderOffset(float partialTick) {
+        if (animatedPassenger == null || mountTicks >= 8) return Vec3.ZERO;
+        float t = Mth.clamp((mountTicks + partialTick) / 8.0F, 0F, 1F);
+        float ease = t * t * (3F - 2F * t);
+        return mountOffset.scale(1F - ease).add(0, 0.18D * Mth.sin(t * Mth.PI), 0);
     }
 
     public float getLean(float partialTick) {
