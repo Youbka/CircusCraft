@@ -31,12 +31,12 @@ public abstract class PlayerModelMixin {
                 CubeListBuilder.create(), PartPose.ZERO);
         upper.addOrReplaceChild("surface",
                 CubeListBuilder.create().texOffs(u, v).addBox(-2, -3, -2, 4, 6, 4,
-                        EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
+                        EnumSet.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)),
                 PartPose.offset(0, 3, 0));
         PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create(), PartPose.offset(0, 6, 0));
         CubeListBuilder shinSurface = CubeListBuilder.create().texOffs(u, v + 6)
                 .addBox(-2, -3, -2, 4, 6, 4,
-                        EnumSet.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+                        EnumSet.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
         // Each bottom quad is one skin texel. The north/south edges own
         // the corners; the two remaining edges use their adjacent side rows.
         for (int z = 0; z < 4; z++) {
@@ -47,9 +47,9 @@ public abstract class PlayerModelMixin {
                 else if (x == 0) { tu = u + 3 - z; tv = v + 15; }
                 else if (x == 3) { tu = u + 8 + z; tv = v + 15; }
                 else { tu = u + 8 + x; tv = v + z; }
-                // Vanilla cube bottom UV begins at texOffs + depth + width.
+                // Model Y grows toward the feet: UP is the max-Y face before renderer inversion.
                 shinSurface.texOffs(tu - 2, tv)
-                        .addBox(x - 2, 2.99F, z - 2, 1, 0.01F, 1, EnumSet.of(Direction.DOWN));
+                        .addBox(x - 2, 2.99F, z - 2, 1, 0.01F, 1, EnumSet.of(Direction.UP));
             }
         }
         shin.addOrReplaceChild("surface", shinSurface, PartPose.offset(0, 3, 0));
