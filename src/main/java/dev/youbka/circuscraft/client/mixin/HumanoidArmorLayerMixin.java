@@ -50,11 +50,7 @@ public abstract class HumanoidArmorLayerMixin {
         PartDefinition upper = mesh.getRoot().addOrReplaceChild("upper",
                 CubeListBuilder.create().texOffs(0,16).addBox(-2,0,-2,4,6,4,deformation), PartPose.ZERO);
         PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create().texOffs(0,22)
-                .addBox(-2,0,-2,4,6,4,deformation), PartPose.offset(0,6,0));
-        // Armor textures use the vanilla leg UV layout. Sample the original
-        // bottom square with a closed cuboid, not the shifted shin UV.
-        shin.addOrReplaceChild("sole", CubeListBuilder.create().texOffs(0,16)
-                .addBox(-2, -0.05F, -2, 4, 0.1F, 4), PartPose.offset(0,0,0));
+                .addBox(-2,0,-2,4,6,4,EnumSet.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST)), PartPose.offset(0,6,0));
         // Cover the hinge with a joint shell following the bisector of the bend.
         upper.addOrReplaceChild("knee", CubeListBuilder.create().texOffs(0,19)
                 .addBox(-2,-2,-2,4,4,4,new CubeDeformation(inflate + 0.15F)),
@@ -63,9 +59,9 @@ public abstract class HumanoidArmorLayerMixin {
         result.copyFrom(pose);
         result.getChild("shin").copyFrom(pose.getChild("shin"));
         result.getChild("knee").copyFrom(pose.getChild("knee"));
-        ModelPart sole = result.getChild("shin").getChild("sole");
-        sole.xScale = sole.zScale = 1.0F + inflate / 2.0F;
-        sole.y = 6.0F + inflate + 0.02F;
+        // Leggings have no sole; preserve clearance around the skin.
+        ModelPart shinPart = result.getChild("shin");
+        shinPart.xScale = shinPart.zScale = 1.25F;
         return result;
     }
 
