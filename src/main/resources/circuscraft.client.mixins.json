@@ -6,7 +6,8 @@
     "PlayerModelMixin",
     "ModelPartMixin",
     "HumanoidArmorLayerMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "KeyboardHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
