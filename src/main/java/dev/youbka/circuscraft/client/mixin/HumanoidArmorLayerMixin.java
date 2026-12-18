@@ -19,6 +19,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HumanoidArmorLayer.class)
 public abstract class HumanoidArmorLayerMixin {
     @Unique private static ModelPart circuscraft$armorLeg(ModelPart pose, boolean boots) {
+        if (boots) {
+            // Keep the entire vanilla boot UV layout intact. Its transparent
+            // upper rows remain invisible, and the visible boot follows the shin.
+            MeshDefinition bootMesh = new MeshDefinition();
+            PartDefinition hip = bootMesh.getRoot().addOrReplaceChild("hip",
+                    CubeListBuilder.create(), PartPose.ZERO);
+            hip.addOrReplaceChild("boot", CubeListBuilder.create().texOffs(0,16)
+                    .addBox(-2,-6,-2,4,12,4,new CubeDeformation(1.0F)),
+                    PartPose.offset(0,6,0));
+            ModelPart result = LayerDefinition.create(bootMesh,64,32).bakeRoot().getChild("hip");
+            result.copyFrom(pose);
+            result.getChild("boot").copyFrom(pose.getChild("shin"));
+            return result;
+        }
         MeshDefinition mesh = new MeshDefinition();
         float inflate = boots ? 1.0F : 0.5F;
         CubeDeformation deformation = new CubeDeformation(inflate);
