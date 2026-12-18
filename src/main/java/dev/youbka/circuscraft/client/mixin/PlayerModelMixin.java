@@ -35,9 +35,8 @@ public abstract class PlayerModelMixin {
                 PartPose.offset(0, 3, 0));
         PartDefinition shin = upper.addOrReplaceChild("shin", CubeListBuilder.create(), PartPose.offset(0, 6, 0));
         shin.addOrReplaceChild("surface",
-                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, -3, -2, 4, 6, 4,
-                        EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST))
-                        .texOffs(u, v).addBox(-2, 2.95F, -2, 4, 0.1F, 4),
+                CubeListBuilder.create().texOffs(u, v + 6).addBox(-2, -3, -2, 4, 6, 4)
+                        .texOffs(u, v).addBox(-2, 2.75F, -2, 4, 0.27F, 4),
                 PartPose.offset(0, 3, 0));
         // Joint core: a square cross-section at the knee, sampling the middle
         // of the trouser texture on all faces instead of the shoe sole.
