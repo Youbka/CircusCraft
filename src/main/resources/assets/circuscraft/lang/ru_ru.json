@@ -3,5 +3,10 @@
   "item.circuscraft.clown_nose": "Клоунский нос",
   "item.circuscraft.top_hat": "Цилиндр",
   "item.circuscraft.unicycle": "Моноцикл",
-  "item.circuscraft.juggling_balls": "Шары для жонглирования"
+  "item.circuscraft.juggling_balls": "Шары для жонглирования",
+  "hud.circuscraft.juggling.score": "Жонглирование: %s",
+  "hud.circuscraft.juggling.missed": "Пропуск! Счёт: %s",
+  "hud.circuscraft.juggling.result": "Шарик пропущен! Итоговый счёт: %s",
+  "hud.circuscraft.juggling.left": "ЛКМ",
+  "hud.circuscraft.juggling.right": "ПКМ"
 }

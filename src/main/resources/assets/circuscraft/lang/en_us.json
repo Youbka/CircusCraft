@@ -3,5 +3,10 @@
   "item.circuscraft.clown_nose": "Clown Nose",
   "item.circuscraft.top_hat": "Magician's Top Hat",
   "item.circuscraft.unicycle": "Unicycle",
-  "item.circuscraft.juggling_balls": "Juggling Balls"
+  "item.circuscraft.juggling_balls": "Juggling Balls",
+  "hud.circuscraft.juggling.score": "Juggling: %s",
+  "hud.circuscraft.juggling.missed": "Missed! Score: %s",
+  "hud.circuscraft.juggling.result": "Missed ball! Final score: %s",
+  "hud.circuscraft.juggling.left": "LMB",
+  "hud.circuscraft.juggling.right": "RMB"
 }
