@@ -8,5 +8,6 @@
   "hud.circuscraft.juggling.missed": "Пропуск! Счёт: %s",
   "hud.circuscraft.juggling.result": "Шарик пропущен! Итоговый счёт: %s",
   "hud.circuscraft.juggling.left": "ЛКМ",
-  "hud.circuscraft.juggling.right": "ПКМ"
+  "hud.circuscraft.juggling.right": "ПКМ",
+  "hud.circuscraft.juggling.early": "Слишком рано! Счёт: %s"
 }

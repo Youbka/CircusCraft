@@ -12,6 +12,7 @@ public final class JugglingHud {
     private static int flashTicks, active = -1, score;
     private static float position;
     private static int lane, target;
+    private static boolean attempted;
     private static final float arcHeight = 56;
     private static int failureTicks, restartDelay;
     private static final float HIT_START = 70, HIT_END = 100;
@@ -45,6 +46,7 @@ public final class JugglingHud {
         if (flashTicks > 0) flashTicks--;
     }
     private static void nextBall() {
+        attempted = false;
         lane = score % 4;
         target = score % 2;
     }
@@ -56,7 +58,9 @@ public final class JugglingHud {
     }
     public static boolean mouse(int button, int action) {
         if (hand == null || Minecraft.getInstance().screen != null || (button != GLFW.GLFW_MOUSE_BUTTON_LEFT && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT)) return false;
-        if (failureTicks == 0 && action == GLFW.GLFW_PRESS && button == target && position >= HIT_START && position <= HIT_END) {
+        if (failureTicks == 0 && action == GLFW.GLFW_PRESS && button == target && !attempted) {
+            attempted = true;
+            if (position < HIT_START || position > HIT_END) return true;
             position = 6;
             score++; active = target; flashTicks = 5;
             nextBall();
@@ -70,11 +74,11 @@ public final class JugglingHud {
         g.pose().translate(g.guiWidth()/2F,g.guiHeight()-40F,0);
         g.pose().scale(.8F,.8F,1F);
         g.fill(-96,-98,96,0,0xA0181818);
-        g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":"hud.circuscraft.juggling.score",score),0,-94,failureTicks>0?0xFF7777:0xFFFFFF);
+        g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":attempted?"hud.circuscraft.juggling.early":"hud.circuscraft.juggling.score",score),0,-94,failureTicks>0||attempted?0xFF7777:0xFFFFFF);
         for(int i=0;i<2;i++){
             int x=i==0?-72:72;
-            boolean ready=target==i && position>=HIT_START && failureTicks==0;
-            g.fill(x-16,-27,x+16,-4,failureTicks>0&&target==i?0xFFDE4141:active==i&&flashTicks>0?0xFF72C98B:ready?0xFFB4A653:0xFF565656);
+            boolean ready=target==i && position>=HIT_START && failureTicks==0 && !attempted;
+            g.fill(x-16,-27,x+16,-4,(failureTicks>0||attempted)&&target==i?0xFFDE4141:active==i&&flashTicks>0?0xFF72C98B:ready?0xFFB4A653:0xFF565656);
             g.fill(x-13,-25,x+13,-7,0xFF242424);
             g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(i==0?"hud.circuscraft.juggling.left":"hud.circuscraft.juggling.right"),x,-20,0xFFFFFF);
         }

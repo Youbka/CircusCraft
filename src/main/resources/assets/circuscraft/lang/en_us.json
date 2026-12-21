@@ -8,5 +8,6 @@
   "hud.circuscraft.juggling.missed": "Missed! Score: %s",
   "hud.circuscraft.juggling.result": "Missed ball! Final score: %s",
   "hud.circuscraft.juggling.left": "LMB",
-  "hud.circuscraft.juggling.right": "RMB"
+  "hud.circuscraft.juggling.right": "RMB",
+  "hud.circuscraft.juggling.early": "Too early! Score: %s"
 }
