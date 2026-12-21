@@ -9,7 +9,7 @@ import org.lwjgl.glfw.GLFW;
 public final class JugglingHud {
     private static final int[] COLORS = {0xFFDE4141, 0xFF438CE5, 0xFF52BC45, 0xFFE9BC32};
     private static InteractionHand hand;
-    private static int flashTicks, active = -1, score;
+    private static int flashTicks, active = -1, score, caughtColor;
     private static float position;
     private static int lane, target;
     private static boolean attempted;
@@ -62,6 +62,7 @@ public final class JugglingHud {
             attempted = true;
             if (position < HIT_START || position > HIT_END) return true;
             position = 6;
+            caughtColor = lane;
             score++; active = target; flashTicks = 5;
             nextBall();
         }
@@ -73,14 +74,22 @@ public final class JugglingHud {
         g.pose().pushPose();
         g.pose().translate(g.guiWidth()/2F,g.guiHeight()-40F,0);
         g.pose().scale(.8F,.8F,1F);
-        g.fill(-96,-98,96,0,0xA0181818);
-        g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":attempted?"hud.circuscraft.juggling.early":"hud.circuscraft.juggling.score",score),0,-94,failureTicks>0||attempted?0xFF7777:0xFFFFFF);
+        if(failureTicks>0 || attempted) {
+            g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":"hud.circuscraft.juggling.early",score),0,-94,0xFF7777);
+        } else {
+            g.drawCenteredString(mc.font,Integer.toString(score),0,-94,0xFFFFFF);
+        }
         for(int i=0;i<2;i++){
             int x=i==0?-72:72;
-            boolean ready=target==i && position>=HIT_START && failureTicks==0 && !attempted;
-            g.fill(x-16,-27,x+16,-4,(failureTicks>0||attempted)&&target==i?0xFFDE4141:active==i&&flashTicks>0?0xFF72C98B:ready?0xFFB4A653:0xFF565656);
-            g.fill(x-13,-25,x+13,-7,0xFF242424);
-            g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(i==0?"hud.circuscraft.juggling.left":"hud.circuscraft.juggling.right"),x,-20,0xFFFFFF);
+            boolean error=(failureTicks>0||attempted)&&target==i;
+            boolean ready=target==i && position>=HIT_START && !error;
+            boolean catching=active==i && flashTicks>0;
+            int frame=catching?(flashTicks>=3?2:1):0;
+            int lift=ready?2:0;
+            if(catching) lift+=Math.round(3F*(float)Math.sin(Math.PI*(5-flashTicks+partial)/5F));
+            if(catching && flashTicks>=3) drawBall(g,x,-30-lift,COLORS[caughtColor]);
+            JugglingGlove.render(g,x,-29-lift,i==1,frame,ready,error);
+            g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(i==0?"hud.circuscraft.juggling.left":"hud.circuscraft.juggling.right"),x,5,0xFFFFFF);
         }
         if(position>=6){
             float t=net.minecraft.util.Mth.clamp((position-6+partial*speed())/88F,0,1);
@@ -90,12 +99,15 @@ public final class JugglingHud {
             int y=Math.round(-31-4*arcHeight*t*(1-t)*.75F);
             if(position>=94) y=-31+(int)Math.min(10,position-94);
             if(failureTicks>0) y=-21+(20-failureTicks)*3;
-            for(int dy=-5;dy<=5;dy++){
-                int half=(int)Math.sqrt(36-dy*dy);
-                g.fill(x-half,y+dy,x+half+1,y+dy+1,COLORS[lane]);
-            }
-            g.fill(x-3,y-3,x,y-1,0xAFFFFFFF);
+            drawBall(g,x,y,COLORS[lane]);
         }
         g.pose().popPose();
+    }
+    private static void drawBall(GuiGraphics g,int x,int y,int color){
+        for(int dy=-5;dy<=5;dy++){
+            int half=(int)Math.sqrt(36-dy*dy);
+            g.fill(x-half,y+dy,x+half+1,y+dy+1,color);
+        }
+        g.fill(x-3,y-3,x,y-1,0xAFFFFFFF);
     }
 }
