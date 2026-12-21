@@ -15,8 +15,6 @@ public final class CircusCraftClient implements ClientModInitializer {
     private int lastSpeed = -1, heartbeat;
     @Override
     public void onInitializeClient() {
-        net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(context ->
-            context.addModels(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("circuscraft","item/juggling_balls_held")));
         UseItemCallback.EVENT.register((player, world, hand) -> {
             var stack = player.getItemInHand(hand);
             if (world.isClientSide && stack.is(ModItems.JUGGLING_BALLS)

@@ -9,8 +9,7 @@
     "PlayerRendererMixin",
     "KeyboardHandlerMixin",
     "MouseHandlerMixin",
-    "JugglingHeldItemMixin",
-    "HeldJugglingModelMixin"
+    "JugglingHeldItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
