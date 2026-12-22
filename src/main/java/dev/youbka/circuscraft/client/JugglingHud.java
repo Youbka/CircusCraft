@@ -19,7 +19,7 @@ public final class JugglingHud {
     private static int lane, target;
     private static boolean attempted;
     private static final float arcHeight = 56;
-    private static int failureTicks, restartDelay;
+    private static int failureTicks, restartDelay, resultTicks;
     private static final float HIT_START = 70, HIT_END = 100;
     private static final float GLOVE_SCALE = 1.3F;
     private static final ResourceLocation EXPERIENCE_BACKGROUND =
@@ -65,18 +65,20 @@ public final class JugglingHud {
     private static void fail() {
         failureTicks = 20;
         sound(SoundEvents.WOOL_FALL,.85F,.65F);
-        var player = Minecraft.getInstance().player;
-        if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("hud.circuscraft.juggling.result", score), true);
+        // Render the result ourselves so the vanilla action bar cannot cover the gloves.
+        resultTicks = 60;
     }
     public static void start(InteractionHand h) {
         if (hand != null || restartDelay > 0) return;
-        hand = h; score = 0; flashTicks = 0; active = -1;
+        hand = h; score = 0; flashTicks = 0; active = -1; resultTicks = 0;
         position = 6;
         nextBall();
         sound(SoundEvents.SNOWBALL_THROW,1.35F,.18F);
     }
     public static void tick(Minecraft mc) {
         if (restartDelay > 0) restartDelay--;
+        if (mc.player == null || !mc.player.isAlive()) resultTicks = 0;
+        else if (resultTicks > 0) resultTicks--;
         if (hand == null) return;
         if (mc.player == null || !mc.player.isAlive() || mc.screen != null
                 || !mc.player.getItemInHand(hand).is(ModItems.JUGGLING_BALLS)) {
@@ -98,7 +100,7 @@ public final class JugglingHud {
     }
     public static boolean key(int key, int action) {
         if (hand != null && Minecraft.getInstance().screen == null && key == GLFW.GLFW_KEY_ESCAPE && action == GLFW.GLFW_PRESS) {
-            hand = null; failureTicks = 0; restartDelay = 20; return true;
+            hand = null; failureTicks = 0; restartDelay = 20; resultTicks = 0; return true;
         }
         return false;
     }
@@ -114,16 +116,36 @@ public final class JugglingHud {
         }
         return true;
     }
+    private static int statusOffset(Minecraft mc) {
+        if (mc.player == null || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) return 0;
+        // Reserve extra room for additional heart rows, including absorption.
+        int rows = Mth.ceil((Math.max(mc.player.getMaxHealth(), mc.player.getHealth()) + mc.player.getAbsorptionAmount()) / 20F);
+        return Math.max(0,rows-1)*10;
+    }
+    private static void renderResult(GuiGraphics g, Minecraft mc, int offset) {
+        if(resultTicks<=0 || mc.player==null || mc.screen!=null || mc.options.hideGui) return;
+        var message=net.minecraft.network.chat.Component.translatable("hud.circuscraft.juggling.result",score);
+        float scale=Math.min(.8F,(g.guiWidth()-12F)/Math.max(1,mc.font.width(message)));
+        g.pose().pushPose();
+        g.pose().translate(g.guiWidth()/2F,g.guiHeight()-57F-offset,0);
+        g.pose().scale(scale,scale,1F);
+        g.drawCenteredString(mc.font,message,0,0,0xFFFFFFFF);
+        g.pose().popPose();
+    }
     public static void render(GuiGraphics g, float partial) {
         Minecraft mc = Minecraft.getInstance();
-        if (!showing()) return;
+        int offset=statusOffset(mc);
+        if (!showing()) {
+            renderResult(g,mc,offset);
+            return;
+        }
         renderTimingBar(g);
         renderScore(g,mc);
         g.pose().pushPose();
-        g.pose().translate(g.guiWidth()/2F,g.guiHeight()-70F,0);
+        g.pose().translate(g.guiWidth()/2F,g.guiHeight()-70F-offset,0);
         g.pose().scale(.8F,.8F,1F);
-        if(failureTicks>0 || attempted) {
-            g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":"hud.circuscraft.juggling.early",score),0,-94,0xFF7777);
+        if(failureTicks==0 && attempted) {
+            g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable("hud.circuscraft.juggling.early",score),0,-94,0xFF7777);
         }
         for(int i=0;i<2;i++){
             int x=i==0?-72:72;
@@ -152,6 +174,7 @@ public final class JugglingHud {
             drawBall(g,x,y,COLORS[lane]);
         }
         g.pose().popPose();
+        renderResult(g,mc,offset);
     }
     private static void drawBall(GuiGraphics g,int x,int y,int color){
         for(int dy=-5;dy<=5;dy++){
