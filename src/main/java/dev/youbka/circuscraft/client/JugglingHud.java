@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import org.lwjgl.glfw.GLFW;
 
@@ -19,6 +21,9 @@ public final class JugglingHud {
     private static final float arcHeight = 56;
     private static int failureTicks, restartDelay;
     private static final float HIT_START = 70, HIT_END = 100;
+    private static final float GLOVE_SCALE = 1.3F;
+    private static final ResourceLocation EXPERIENCE_BACKGROUND =
+            ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
     private static float speed() { return Math.min(7.5F, 4F + score * 0.04F); }
     public static boolean showing() {
         Minecraft mc=Minecraft.getInstance();
@@ -26,6 +31,25 @@ public final class JugglingHud {
     }
     private static void sound(SoundEvent event,float pitch,float volume) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event,pitch,volume));
+    }
+    // Only the HUD is replaced; player experience and level remain untouched.
+    private static void renderTimingBar(GuiGraphics g) {
+        int x=g.guiWidth()/2-91, y=g.guiHeight()-29;
+        g.blitSprite(EXPERIENCE_BACKGROUND,x,y,182,5);
+        float progress=Mth.clamp((position-6F)/(HIT_END-6F),0F,1F);
+        int width=Math.round(progress*180F);
+        boolean error=attempted||failureTicks>0;
+        boolean ready=!error && position>=HIT_START;
+        int light=error?0xFFFF9999:ready?0xFFC9FF89:0xFFFFE598;
+        int mid=error?0xFFDC4141:ready?0xFF80CB40:0xFFE2B844;
+        int dark=error?0xFF9C2828:ready?0xFF448B24:0xFF9C7528;
+        if(width>0){
+            g.fill(x+1,y+1,x+1+width,y+2,light);
+            g.fill(x+1,y+2,x+1+width,y+3,mid);
+            g.fill(x+1,y+3,x+1+width,y+4,dark);
+            for(int i=9;i<width;i+=10)
+                g.fill(x+1+i,y+1,x+2+i,y+4,0x50000000);
+        }
     }
     private static void renderScore(GuiGraphics g,Minecraft mc) {
         String value=Integer.toString(score);
@@ -93,6 +117,7 @@ public final class JugglingHud {
     public static void render(GuiGraphics g, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (!showing()) return;
+        renderTimingBar(g);
         renderScore(g,mc);
         g.pose().pushPose();
         g.pose().translate(g.guiWidth()/2F,g.guiHeight()-70F,0);
@@ -108,7 +133,12 @@ public final class JugglingHud {
             int frame=catching?Math.min(4,flashTicks):ready?1:0;
             int lift=ready?2:0;
             if(catching) lift-=Math.round(4F*(float)Math.sin(Math.PI*(5-flashTicks+partial)/5F));
-            JugglingGlove.render(g,x+(i==0?-7:7),-37-lift,i==1,frame,ready,error);
+            // Scale only the glove around the catch point, not the ball or labels.
+            g.pose().pushPose();
+            g.pose().translate(x,-21-lift,0);
+            g.pose().scale(GLOVE_SCALE,GLOVE_SCALE,1F);
+            JugglingGlove.render(g,i==0?-7:7,-16,i==1,frame,ready,error);
+            g.pose().popPose();
             g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(i==0?"hud.circuscraft.juggling.left":"hud.circuscraft.juggling.right"),x,5,0xFFFFFF);
         }
         if(position>=6){
