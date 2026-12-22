@@ -25,6 +25,11 @@ public final class JugglingHud {
     private static final ResourceLocation EXPERIENCE_BACKGROUND =
             ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
     private static float speed() { return Math.min(7.5F, 4F + score * 0.04F); }
+    public static boolean hidesHeldBalls(InteractionHand renderedHand) {
+        Minecraft mc = Minecraft.getInstance();
+        return hand == renderedHand && mc.player != null && mc.player.isAlive()
+                && mc.screen == null && mc.player.getItemInHand(renderedHand).is(ModItems.JUGGLING_BALLS);
+    }
     public static boolean showing() {
         Minecraft mc=Minecraft.getInstance();
         return hand!=null && mc.player!=null && mc.screen==null && !mc.options.hideGui;

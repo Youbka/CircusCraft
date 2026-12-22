@@ -10,7 +10,8 @@
     "KeyboardHandlerMixin",
     "MouseHandlerMixin",
     "JugglingHeldItemMixin",
-    "JugglingExperienceMixin"
+    "JugglingExperienceMixin",
+    "JugglingFirstPersonMixin"
   ],
   "injectors": {
     "defaultRequire": 1
