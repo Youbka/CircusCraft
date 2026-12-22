@@ -3,6 +3,9 @@ package dev.youbka.circuscraft.client;
 import dev.youbka.circuscraft.item.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import org.lwjgl.glfw.GLFW;
 
@@ -17,9 +20,27 @@ public final class JugglingHud {
     private static int failureTicks, restartDelay;
     private static final float HIT_START = 70, HIT_END = 100;
     private static float speed() { return Math.min(7.5F, 4F + score * 0.04F); }
+    public static boolean showing() {
+        Minecraft mc=Minecraft.getInstance();
+        return hand!=null && mc.player!=null && mc.screen==null && !mc.options.hideGui;
+    }
+    private static void sound(SoundEvent event,float pitch,float volume) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event,pitch,volume));
+    }
+    private static void renderScore(GuiGraphics g,Minecraft mc) {
+        String value=Integer.toString(score);
+        int x=(g.guiWidth()-mc.font.width(value))/2, y=g.guiHeight()-35;
+        int color=failureTicks>0||attempted?0xFFFF7777:0xFFFFD66B;
+        g.drawString(mc.font,value,x-1,y,0xFF000000,false);
+        g.drawString(mc.font,value,x+1,y,0xFF000000,false);
+        g.drawString(mc.font,value,x,y-1,0xFF000000,false);
+        g.drawString(mc.font,value,x,y+1,0xFF000000,false);
+        g.drawString(mc.font,value,x,y,color,false);
+    }
     public static int visualSpeed() { return hand == null || failureTicks > 0 ? 0 : Math.round(speed()*100); }
     private static void fail() {
         failureTicks = 20;
+        sound(SoundEvents.WOOL_FALL,.85F,.65F);
         var player = Minecraft.getInstance().player;
         if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("hud.circuscraft.juggling.result", score), true);
     }
@@ -28,6 +49,7 @@ public final class JugglingHud {
         hand = h; score = 0; flashTicks = 0; active = -1;
         position = 6;
         nextBall();
+        sound(SoundEvents.SNOWBALL_THROW,1.35F,.18F);
     }
     public static void tick(Minecraft mc) {
         if (restartDelay > 0) restartDelay--;
@@ -43,7 +65,7 @@ public final class JugglingHud {
         float step = speed();
         position += step;
         if (position > HIT_END) { fail(); return; }
-        if (flashTicks > 0) flashTicks--;
+        if (flashTicks > 0 && --flashTicks == 4) sound(SoundEvents.SNOWBALL_THROW,1.35F,.18F);
     }
     private static void nextBall() {
         attempted = false;
@@ -63,20 +85,20 @@ public final class JugglingHud {
             if (position < HIT_START || position > HIT_END) return true;
             position = 6;
             score++; active = target; flashTicks = 5;
+            sound(SoundEvents.WOOL_HIT,1.45F,.55F);
             nextBall();
         }
         return true;
     }
     public static void render(GuiGraphics g, float partial) {
         Minecraft mc = Minecraft.getInstance();
-        if (hand == null || mc.screen != null || mc.options.hideGui) return;
+        if (!showing()) return;
+        renderScore(g,mc);
         g.pose().pushPose();
         g.pose().translate(g.guiWidth()/2F,g.guiHeight()-70F,0);
         g.pose().scale(.8F,.8F,1F);
         if(failureTicks>0 || attempted) {
             g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(failureTicks>0?"hud.circuscraft.juggling.missed":"hud.circuscraft.juggling.early",score),0,-94,0xFF7777);
-        } else {
-            g.drawCenteredString(mc.font,Integer.toString(score),0,-94,0xFFFFFF);
         }
         for(int i=0;i<2;i++){
             int x=i==0?-72:72;
@@ -86,7 +108,7 @@ public final class JugglingHud {
             int frame=catching?Math.min(4,flashTicks):ready?1:0;
             int lift=ready?2:0;
             if(catching) lift-=Math.round(4F*(float)Math.sin(Math.PI*(5-flashTicks+partial)/5F));
-            JugglingGlove.render(g,x,-29-lift,i==1,frame,ready,error);
+            JugglingGlove.render(g,x+(i==0?-7:7),-37-lift,i==1,frame,ready,error);
             g.drawCenteredString(mc.font,net.minecraft.network.chat.Component.translatable(i==0?"hud.circuscraft.juggling.left":"hud.circuscraft.juggling.right"),x,5,0xFFFFFF);
         }
         if(position>=6){
