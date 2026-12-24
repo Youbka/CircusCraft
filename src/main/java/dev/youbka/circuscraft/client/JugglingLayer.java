@@ -1,7 +1,9 @@
 package dev.youbka.circuscraft.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.youbka.circuscraft.JugglingState;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,19 +19,32 @@ public final class JugglingLayer extends RenderLayer<AbstractClientPlayer,Player
         if(blend<=0F||p.isInvisible())return;
         float phase=phase(p,age);
         VertexConsumer v=buffers.getBuffer(RenderType.debugQuads());
-        for(int i=0;i<4;i++){
-            // Each ball traverses both hands on a closed, continuous curve.
-            // Alternating depth separates the upward and return arcs.
-            float t=(phase+i*.5F)*net.minecraft.util.Mth.PI;
-            float c=net.minecraft.util.Mth.cos(t);
-            float sin=net.minecraft.util.Mth.sin(t);
-            float x=-.31F*c;
-            float y=.30F-.80F*sin*sin;
-            float z=-.57F+.085F*sin;
-            // Fade in/out by scaling the balls at the hands rather than teleporting.
-            y=.30F+(y-.30F)*blend;
-            pose.pushPose();pose.translate(x,y,z);pose.scale(blend,blend,blend);
-            ball(pose,v,COLORS[i]);pose.popPose();
+        for(int side:new int[]{-1,1}){
+            ModelPart arm=side<0?getParentModel().rightArm:getParentModel().leftArm;
+            // Use the actually posed arm, including shoulder offset, crouching and
+            // start/end blending. The anchor is above the wrist, not inside the limb.
+            PoseStack armSpace=new PoseStack();
+            arm.translateAndRotate(armSpace);
+            Vector3f wrist=armSpace.last().pose().transformPosition(
+                    new Vector3f(side*.75F/16F,9F/16F,-4.25F/16F));
+            for(int index=0;index<2;index++){
+                float t=JugglingMotion.ballPhase(phase,side,index);
+                float x=wrist.x(),y=wrist.y(),z=wrist.z();
+                if(t>=JugglingMotion.DWELL){
+                    float u=(t-JugglingMotion.DWELL)/(1F-JugglingMotion.DWELL);
+                    float arc=Mth.sin(Mth.PI*u);
+                    // Inner launch and outer catch, with a parabolic flight above
+                    // the arm. Both endpoints meet the moving wrist exactly.
+                    x+=side*(.18F*arc-.18F*Mth.sin(Mth.TWO_PI*u))*blend;
+                    y-=.66F*4F*u*(1F-u)*blend;
+                    z-=.12F*arc*blend;
+                }
+                pose.pushPose();
+                pose.translate(x,y,z);
+                pose.scale(blend,blend,blend);
+                ball(pose,v,COLORS[(side<0?0:2)+index]);
+                pose.popPose();
+            }
         }
     }
     private static void ball(PoseStack pose,VertexConsumer v,int color){

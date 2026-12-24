@@ -100,6 +100,17 @@ public abstract class PlayerModelMixin {
         PedalParts.replace(original, replacement);
     }
 
+    @Unique
+    private static void circuscraft$juggleArm(ModelPart arm,float handPhase,int side,float blend){
+        // Catch, dip and lift during the dwell; hands alternate at half a beat.
+        float angle=Mth.TWO_PI*(handPhase-.18F);
+        float pitch=-1.38F+.19F*Mth.cos(angle);
+        float yaw=side*(.10F+.14F*Mth.sin(angle));
+        arm.xRot=Mth.lerp(blend,arm.xRot,pitch);
+        arm.yRot=Mth.lerp(blend,arm.yRot,yaw);
+        arm.zRot=Mth.lerp(blend,arm.zRot,side*.025F);
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void circuscraft$pedal(LivingEntity player, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
@@ -112,13 +123,11 @@ public abstract class PlayerModelMixin {
                 ? dev.youbka.circuscraft.client.JugglingMotion.blend(cp,ageInTicks) : 0F;
         boolean juggling = juggleBlend > 0F;
         if(juggling){
-            float t=dev.youbka.circuscraft.client.JugglingMotion.phase((net.minecraft.client.player.AbstractClientPlayer)player,ageInTicks)*Mth.TWO_PI;
-            model.rightArm.xRot=Mth.lerp(juggleBlend,model.rightArm.xRot,-1.25F+0.22F*Mth.sin(t));
-            model.leftArm.xRot=Mth.lerp(juggleBlend,model.leftArm.xRot,-1.25F-0.22F*Mth.sin(t));
-            model.rightArm.yRot=Mth.lerp(juggleBlend,model.rightArm.yRot,-0.10F);
-            model.leftArm.yRot=Mth.lerp(juggleBlend,model.leftArm.yRot,0.10F);
-            model.rightArm.zRot=Mth.lerp(juggleBlend,model.rightArm.zRot,0.08F);
-            model.leftArm.zRot=Mth.lerp(juggleBlend,model.leftArm.zRot,-0.08F);
+            float phase=dev.youbka.circuscraft.client.JugglingMotion.phase((net.minecraft.client.player.AbstractClientPlayer)player,ageInTicks);
+            float right=dev.youbka.circuscraft.client.JugglingMotion.handPhase(phase,-1);
+            float left=dev.youbka.circuscraft.client.JugglingMotion.handPhase(phase,1);
+            circuscraft$juggleArm(model.rightArm,right,-1,juggleBlend);
+            circuscraft$juggleArm(model.leftArm,left,1,juggleBlend);
             model.rightSleeve.copyFrom(model.rightArm);model.leftSleeve.copyFrom(model.leftArm);
         }
         if (!(player.getVehicle() instanceof UnicycleEntity unicycle)) return;

@@ -51,5 +51,18 @@ public final class JugglingMotion {
         return t*t*(3F-2F*t);
     }
 
+    // Four-ball asynchronous fountain: two balls per hand, with staggered throws.
+    public static final float DWELL = .18F;
+
+    public static float ballPhase(float phase, int side, int index) {
+        float t=phase+(side>0?.25F:0F)+index*.5F;
+        return t-(float)Math.floor(t);
+    }
+
+    public static float handPhase(float phase,int side) {
+        float t=2F*ballPhase(phase,side,0);
+        return t-(float)Math.floor(t);
+    }
+
     private JugglingMotion(){}
 }
