@@ -27,6 +27,7 @@ public final class CircusCraftClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((graphics, delta) -> JugglingHud.render(graphics, delta.getGameTimeDeltaPartialTick(false)));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             JugglingHud.tick(mc);
+            JugglingMotion.tick(mc);
             if(mc.player==null){lastSpeed=-1;return;}
             int speed=JugglingHud.visualSpeed();
             if(speed!=lastSpeed || ++heartbeat>=10){

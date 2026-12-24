@@ -11,17 +11,24 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 public final class JugglingLayer extends RenderLayer<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> {
     private static final int[] COLORS={0xDE4141,0x438CE5,0x52BC45,0xE9BC32};
     public JugglingLayer(RenderLayerParent<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> parent){super(parent);}
-    public static float phase(AbstractClientPlayer p,float age){return age*0.055F*JugglingState.speed(p)/400F;}
+    public static float phase(AbstractClientPlayer p,float age){return JugglingMotion.phase(p,age);}
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer p,float swing,float amount,float partial,float age,float yaw,float pitch){
-        if(!JugglingState.active(p)||p.isInvisible())return;
+        float blend=JugglingMotion.blend(p,age);
+        if(blend<=0F||p.isInvisible())return;
         float phase=phase(p,age);
         VertexConsumer v=buffers.getBuffer(RenderType.debugQuads());
         for(int i=0;i<4;i++){
-            float t=(phase+i*.25F)%1F;
-            float x=(i%2==0?1:-1)*(-.31F+.62F*t);
-            float y=.30F-.80F*4*t*(1-t);
-            float z=-.57F+(i%2==0?-.035F:.035F);
-            pose.pushPose();pose.translate(x,y,z);
+            // Each ball traverses both hands on a closed, continuous curve.
+            // Alternating depth separates the upward and return arcs.
+            float t=(phase+i*.5F)*net.minecraft.util.Mth.PI;
+            float c=net.minecraft.util.Mth.cos(t);
+            float sin=net.minecraft.util.Mth.sin(t);
+            float x=-.31F*c;
+            float y=.30F-.80F*sin*sin;
+            float z=-.57F+.085F*sin;
+            // Fade in/out by scaling the balls at the hands rather than teleporting.
+            y=.30F+(y-.30F)*blend;
+            pose.pushPose();pose.translate(x,y,z);pose.scale(blend,blend,blend);
             ball(pose,v,COLORS[i]);pose.popPose();
         }
     }

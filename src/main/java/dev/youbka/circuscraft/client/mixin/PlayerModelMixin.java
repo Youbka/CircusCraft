@@ -108,13 +108,17 @@ public abstract class PlayerModelMixin {
         PedalParts.replace(model.leftLeg, null);
         PedalParts.replace(model.rightPants, null);
         PedalParts.replace(model.leftPants, null);
-        boolean juggling = player instanceof net.minecraft.client.player.AbstractClientPlayer cp && dev.youbka.circuscraft.JugglingState.active(cp) && ageInTicks != 0;
+        float juggleBlend = player instanceof net.minecraft.client.player.AbstractClientPlayer cp && ageInTicks != 0
+                ? dev.youbka.circuscraft.client.JugglingMotion.blend(cp,ageInTicks) : 0F;
+        boolean juggling = juggleBlend > 0F;
         if(juggling){
-            float t=dev.youbka.circuscraft.client.JugglingLayer.phase((net.minecraft.client.player.AbstractClientPlayer)player,ageInTicks)*Mth.TWO_PI;
-            model.rightArm.xRot=-1.25F+0.22F*Mth.sin(t);
-            model.leftArm.xRot=-1.25F-0.22F*Mth.sin(t);
-            model.rightArm.yRot=-0.10F;model.leftArm.yRot=0.10F;
-            model.rightArm.zRot=0.08F;model.leftArm.zRot=-0.08F;
+            float t=dev.youbka.circuscraft.client.JugglingMotion.phase((net.minecraft.client.player.AbstractClientPlayer)player,ageInTicks)*Mth.TWO_PI;
+            model.rightArm.xRot=Mth.lerp(juggleBlend,model.rightArm.xRot,-1.25F+0.22F*Mth.sin(t));
+            model.leftArm.xRot=Mth.lerp(juggleBlend,model.leftArm.xRot,-1.25F-0.22F*Mth.sin(t));
+            model.rightArm.yRot=Mth.lerp(juggleBlend,model.rightArm.yRot,-0.10F);
+            model.leftArm.yRot=Mth.lerp(juggleBlend,model.leftArm.yRot,0.10F);
+            model.rightArm.zRot=Mth.lerp(juggleBlend,model.rightArm.zRot,0.08F);
+            model.leftArm.zRot=Mth.lerp(juggleBlend,model.leftArm.zRot,-0.08F);
             model.rightSleeve.copyFrom(model.rightArm);model.leftSleeve.copyFrom(model.leftArm);
         }
         if (!(player.getVehicle() instanceof UnicycleEntity unicycle)) return;
